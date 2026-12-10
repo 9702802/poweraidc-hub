@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
     "test": "vitest run",
     "test:acceptance": "vitest run tests/calc",
     "validate": "tsx scripts/validate/validate-content.ts",
@@ -17,6 +20,9 @@
     "vitest": "^3.0.0"
   },
   "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^5.18.2",
+    "tailwindcss": "^4.3.5",
     "yaml": "^2.6.0",
     "zod": "^3.24.0"
   }

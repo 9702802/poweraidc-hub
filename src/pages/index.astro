@@ -1,0 +1,330 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadDailyItems, TOPIC_LIST, TOPIC_MAP } from '../lib/daily';
+import { getVersionPayload } from '../lib/build-info';
+
+const items = loadDailyItems();
+const versionInfo = getVersionPayload();
+
+const topicCounts = new Map<string, number>();
+for (const entry of items) {
+  topicCounts.set(entry.data.topic, (topicCounts.get(entry.data.topic) ?? 0) + 1);
+}
+
+const calculators = [
+  {
+    href: '/calculators/buck',
+    badge: 'DC-DC',
+    title: 'Buck 穩態計算器',
+    subtitle: 'Fixed-Frequency CCM / DCM',
+    desc: '計算佔空比 D、電感漣波 ΔIL、尖峰/谷值電流，以及分項顯示電容與 ESR 輸出電壓漣波（線性疊加保守估計）。',
+  },
+  {
+    href: '/calculators/ipc2221',
+    badge: 'PCB / IPC-2221',
+    title: 'PCB 走線溫升與線寬計算器',
+    subtitle: 'Trace Width ⇄ Current ⇄ ΔT',
+    desc: '依據 IPC-2221 外層/內層經驗曲線三向互算，支援 mil / mm、oz / µm、°C / °F 單位切換與有效範圍警示。',
+  },
+  {
+    href: '/calculators/efficiency',
+    badge: 'Thermal / Power',
+    title: '效率與熱損計算器',
+    subtitle: 'η ⇄ Pin / Pout / Ploss',
+    desc: '支援效率反推輸入功率與熱損耗，或由實測 Pin / Pout 計算轉換效率，支援 mW / W / kW / MW 多級切換。',
+  },
+];
+---
+
+<BaseLayout title="首頁快訊與工程工具">
+  <section class="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/70">
+    <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-3xl space-y-2">
+        <div class="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-0.5 text-xs font-medium text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300">
+          <span>Power Electronics × AI Data Center</span>
+          <span aria-hidden="true">·</span>
+          <span class="font-mono tabular-nums">{items.length} 則已驗證快訊</span>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+          電力電子與 AI 資料中心工程快訊
+        </h1>
+        <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          每日自動彙整並以來源快照驗證數值的關鍵規格異動、寬能隙元件與機架供電架構快訊，搭配通過驗收測試的工程計算工具。
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <a
+          href="/calculators"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
+        >
+          <span>開啟工程計算器</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a
+          href="/rss.xml"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+        >
+          <span>訂閱 RSS</span>
+        </a>
+        <a
+          href="/version.json"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 font-mono text-slate-500 transition-colors hover:border-slate-300 hover:text-slate-800 dark:border-slate-800 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-200"
+          title={`Build version: ${versionInfo.version}`}
+        >
+          <span>version.json</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Daily Briefing Table Section -->
+  <section aria-labelledby="briefings-heading" class="mb-10 space-y-4">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 id="briefings-heading" class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+          每日快訊表
+        </h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          每則條目皆經 schema、來源可存取性、快照 SHA-256 與數字溯源驗證。
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <label for="briefing-search" class="sr-only">搜尋快訊</label>
+        <input
+          id="briefing-search"
+          type="search"
+          placeholder="篩選標題、操作條件、影響..."
+          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none sm:w-64 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
+        />
+      </div>
+    </div>
+
+    <!-- Topic filter bar -->
+    <div id="topic-filters" role="group" aria-label="主題篩選" class="flex flex-wrap gap-1.5">
+      <button
+        type="button"
+        data-topic="all"
+        aria-pressed="true"
+        class="topic-pill rounded-full border border-sky-600 bg-sky-600 px-3 py-1 text-xs font-medium text-white transition-colors dark:border-sky-500 dark:bg-sky-500 dark:text-slate-950"
+      >
+        全部 <span class="ml-1 font-mono opacity-80">{items.length}</span>
+      </button>
+      {TOPIC_LIST.map((topic) => {
+        const count = topicCounts.get(topic.id) ?? 0;
+        return (
+          <button
+            type="button"
+            data-topic={topic.id}
+            aria-pressed="false"
+            class="topic-pill rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-white"
+          >
+            {topic.zhLabel}
+            <span class="ml-1 font-mono text-[11px] opacity-70">{count}</span>
+          </button>
+        );
+      })}
+    </div>
+
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900/70">
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-left text-sm dark:divide-slate-800">
+          <thead class="bg-slate-50 text-xs font-semibold tracking-wide text-slate-500 uppercase dark:bg-slate-900 dark:text-slate-400">
+            <tr>
+              <th scope="col" class="whitespace-nowrap px-4 py-3">日期</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3">主題</th>
+              <th scope="col" class="min-w-[240px] px-4 py-3">標題與操作條件</th>
+              <th scope="col" class="min-w-[260px] px-4 py-3">工程影響</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3">版本 / 來源</th>
+            </tr>
+          </thead>
+          <tbody id="briefing-tbody" class="divide-y divide-slate-200 dark:divide-slate-800">
+            {items.length === 0 ? (
+              <tr>
+                <td colspan="5" class="px-6 py-12 text-center">
+                  <div class="mx-auto max-w-md space-y-2">
+                    <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                      目前尚無已發布的每日快訊
+                    </p>
+                    <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                      待每日自動化流程完成來源擷取、快照雜湊與數字驗證後，快訊條目將自動出現在此表格與
+                      <a href="/rss.xml" class="mx-1 font-mono text-sky-600 underline dark:text-sky-400">/rss.xml</a>
+                      訂閱源。
+                    </p>
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              items.map((entry) => {
+                const { data, slug } = entry;
+                const topicMeta = TOPIC_MAP[data.topic];
+                const searchBlob = [
+                  data.title,
+                  data.date,
+                  data.topic,
+                  topicMeta.label,
+                  topicMeta.zhLabel,
+                  data.operatingCondition,
+                  data.engineeringImpact,
+                  data.docVersion,
+                ]
+                  .join(' ')
+                  .toLowerCase();
+
+                return (
+                  <tr
+                    data-briefing-row="true"
+                    data-topic={data.topic}
+                    data-search={searchBlob}
+                    class="align-top transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                  >
+                    <td class="whitespace-nowrap px-4 py-3.5 font-mono text-xs tabular-nums">
+                      <div class="font-semibold text-slate-900 dark:text-slate-100">{data.date}</div>
+                      <div class="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500" title="來源發布日">
+                        src {data.sourcePublishedAt}
+                      </div>
+                    </td>
+                    <td class="whitespace-nowrap px-4 py-3.5">
+                      <span class="inline-flex items-center rounded-md border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300">
+                        {topicMeta.zhLabel}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <a
+                        href={`/daily/${encodeURIComponent(slug)}/`}
+                        class="font-semibold text-slate-900 hover:text-sky-600 dark:text-slate-100 dark:hover:text-sky-400"
+                      >
+                        {data.title}
+                      </a>
+                      <div class="mt-1.5 inline-block rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                        {data.operatingCondition}
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                      {data.engineeringImpact}
+                    </td>
+                    <td class="whitespace-nowrap px-4 py-3.5 text-xs">
+                      <div class="font-mono text-slate-600 dark:text-slate-300">{data.docVersion}</div>
+                      <a
+                        href={data.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="mt-1 inline-flex items-center gap-1 font-medium text-sky-600 hover:text-sky-500 dark:text-sky-400 dark:hover:text-sky-300"
+                      >
+                        <span>來源</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+      <div id="briefing-no-match" hidden class="border-t border-slate-200 px-6 py-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+        沒有符合目前篩選條件的快訊項目。
+      </div>
+    </div>
+  </section>
+
+  <!-- Three Calculators Quick Grid -->
+  <section aria-labelledby="calc-grid-heading" class="space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 id="calc-grid-heading" class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+          電力電子工程計算器
+        </h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          所有計算邏輯集中於 <code class="font-mono">src/lib/</code> 並通過自動化驗收測試。
+        </p>
+      </div>
+      <a href="/calculators" class="text-xs font-medium text-sky-600 hover:text-sky-500 dark:text-sky-400">
+        查看全部 →
+      </a>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-3">
+      {calculators.map((calc) => (
+        <a
+          href={calc.href}
+          class="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:border-sky-400 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900/70 dark:hover:border-sky-500/60"
+        >
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-sky-300">
+                {calc.badge}
+              </span>
+              <span class="text-sm text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-sky-500" aria-hidden="true">
+                →
+              </span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 group-hover:text-sky-600 dark:text-white dark:group-hover:text-sky-400">
+              {calc.title}
+            </h3>
+            <p class="font-mono text-xs text-slate-500 dark:text-slate-400">{calc.subtitle}</p>
+            <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">{calc.desc}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <script>
+    const searchInput = document.getElementById('briefing-search') as HTMLInputElement | null;
+    const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.topic-pill'));
+    const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>('tr[data-briefing-row="true"]'));
+    const noMatchBanner = document.getElementById('briefing-no-match');
+
+    let selectedTopic = 'all';
+
+    function applyFilter() {
+      if (rows.length === 0) return;
+      const query = (searchInput?.value ?? '').trim().toLowerCase();
+      let visibleCount = 0;
+
+      for (const row of rows) {
+        const topic = row.dataset.topic ?? '';
+        const blob = row.dataset.search ?? '';
+        const topicOk = selectedTopic === 'all' || topic === selectedTopic;
+        const queryOk = query === '' || blob.includes(query);
+        const show = topicOk && queryOk;
+        row.hidden = !show;
+        if (show) visibleCount += 1;
+      }
+
+      if (noMatchBanner) {
+        noMatchBanner.hidden = visibleCount > 0;
+      }
+    }
+
+    function updatePillStyles() {
+      for (const btn of filterButtons) {
+        const active = (btn.dataset.topic ?? 'all') === selectedTopic;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.classList.toggle('bg-sky-600', active);
+        btn.classList.toggle('border-sky-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('dark:bg-sky-500', active);
+        btn.classList.toggle('dark:border-sky-500', active);
+        btn.classList.toggle('dark:text-slate-950', active);
+
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('border-slate-200', !active);
+        btn.classList.toggle('text-slate-600', !active);
+        btn.classList.toggle('dark:bg-slate-900', !active);
+        btn.classList.toggle('dark:border-slate-800', !active);
+        btn.classList.toggle('dark:text-slate-300', !active);
+      }
+    }
+
+    for (const btn of filterButtons) {
+      btn.addEventListener('click', () => {
+        selectedTopic = btn.dataset.topic ?? 'all';
+        updatePillStyles();
+        applyFilter();
+      });
+    }
+
+    searchInput?.addEventListener('input', applyFilter);
+  </script>
+</BaseLayout>

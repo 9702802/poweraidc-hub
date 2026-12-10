@@ -1,0 +1,283 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="效率與熱損計算器"
+  description="電源轉換效率、輸入功率與熱損耗雙向計算器，支援 mW / W / kW / MW 及百分比 / 小數效率切換。"
+>
+  <div class="mx-auto max-w-5xl space-y-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div class="space-y-1">
+        <p class="font-mono text-xs font-semibold text-sky-600 dark:text-sky-400">CALC-03 · EFFICIENCY &amp; THERMAL LOSS</p>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">效率與熱損計算器</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-300">
+          計算 <code class="font-mono">Pin = Pout / η</code> 與 <code class="font-mono">Ploss = Pin − Pout</code>，或由實測輸入/輸出功率反推系統效率。
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label="預設場景">
+        <button type="button" data-preset="psu6k" class="eff-preset rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-sky-400 hover:text-sky-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-sky-500">
+          6 kW PSU @ 98%
+        </button>
+        <button type="button" data-preset="shelf33k" class="eff-preset rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-sky-400 hover:text-sky-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-sky-500">
+          33 kW Shelf @ 97.5%
+        </button>
+        <button type="button" data-preset="row1m" class="eff-preset rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-sky-400 hover:text-sky-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-sky-500">
+          1.2 MW Row @ 96.5%
+        </button>
+      </div>
+    </div>
+
+    <!-- Mode selector -->
+    <div role="tablist" aria-label="計算模式" class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <button type="button" role="tab" data-mode="loss" aria-selected="true" class="eff-mode-btn rounded-xl border border-sky-600 bg-sky-600 px-4 py-2.5 text-left text-xs font-semibold text-white transition-colors dark:border-sky-500 dark:bg-sky-500 dark:text-slate-950">
+        <div class="font-mono text-[11px] opacity-80">MODE 1</div>
+        <div>由輸出功率與效率求熱損 (Pout, η → Pin, Ploss)</div>
+      </button>
+      <button type="button" role="tab" data-mode="eff" aria-selected="false" class="eff-mode-btn rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-left text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-700">
+        <div class="font-mono text-[11px] opacity-70">MODE 2</div>
+        <div>由輸入與輸出功率求效率 (Pin, Pout → η, Ploss)</div>
+      </button>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-12">
+      <!-- Inputs -->
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-6 dark:border-slate-800 dark:bg-slate-900/70">
+        <h2 class="mb-4 text-sm font-bold tracking-wide text-slate-900 uppercase dark:text-white">輸入參數</h2>
+        <form id="eff-form" class="space-y-4" novalidate>
+          <!-- Pin (Mode 2) -->
+          <div id="eff-field-pin" hidden>
+            <label for="eff-pin" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">輸入功率 Pin</label>
+            <div class="flex gap-2">
+              <input id="eff-pin" type="number" step="any" value="6.122449" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm tabular-nums focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+              <select id="eff-pin-unit" aria-label="Pin 單位" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <option value="mW">mW</option>
+                <option value="W">W</option>
+                <option value="kW" selected>kW</option>
+                <option value="MW">MW</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Pout -->
+          <div>
+            <label for="eff-pout" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">輸出功率 Pout</label>
+            <div class="flex gap-2">
+              <input id="eff-pout" type="number" step="any" value="6" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm tabular-nums focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+              <select id="eff-pout-unit" aria-label="Pout 單位" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <option value="mW">mW</option>
+                <option value="W">W</option>
+                <option value="kW" selected>kW</option>
+                <option value="MW">MW</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Efficiency (Mode 1) -->
+          <div id="eff-field-eta">
+            <label for="eff-eta" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">轉換效率 η</label>
+            <div class="flex gap-2">
+              <input id="eff-eta" type="number" step="any" value="98" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm tabular-nums focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+              <select id="eff-eta-unit" aria-label="效率單位" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <option value="%" selected>%</option>
+                <option value="fraction">小數 (0–1)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Display unit -->
+          <div>
+            <label for="eff-out-unit" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">結果功率顯示單位</label>
+            <select id="eff-out-unit" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+              <option value="mW">mW</option>
+              <option value="W" selected>W</option>
+              <option value="kW">kW</option>
+              <option value="MW">MW</option>
+            </select>
+          </div>
+        </form>
+      </section>
+
+      <!-- Results -->
+      <section class="space-y-4 lg:col-span-6">
+        <div id="eff-error" hidden role="alert" class="rounded-xl border border-red-300 bg-red-50 p-4 text-xs font-medium text-red-800 dark:border-red-500/40 dark:bg-red-950/60 dark:text-red-200"></div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/70">
+          <h2 class="mb-4 text-sm font-bold tracking-wide text-slate-900 uppercase dark:text-white">計算結果</h2>
+
+          <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-500/30 dark:bg-amber-950/30">
+            <div class="text-xs font-semibold text-amber-900 dark:text-amber-200">熱損耗 Ploss</div>
+            <div id="eff-out-ploss" class="mt-1 font-mono text-2xl font-bold text-amber-800 tabular-nums dark:text-amber-300">—</div>
+            <div id="eff-out-ploss-si" class="mt-0.5 font-mono text-xs text-slate-600 tabular-nums dark:text-slate-400">—</div>
+          </div>
+
+          <dl class="mt-4 grid grid-cols-2 gap-3">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+              <dt class="text-[11px] font-medium text-slate-500 dark:text-slate-400">輸入功率 Pin</dt>
+              <dd id="eff-out-pin" class="mt-1 font-mono text-lg font-bold text-slate-900 tabular-nums dark:text-white">—</dd>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+              <dt class="text-[11px] font-medium text-slate-500 dark:text-slate-400">轉換效率 η</dt>
+              <dd id="eff-out-eta" class="mt-1 font-mono text-lg font-bold text-slate-900 tabular-nums dark:text-white">—</dd>
+              <dd id="eff-out-eta-frac" class="font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">—</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-400">
+          <p class="font-semibold text-slate-700 dark:text-slate-300">公式與單位說明</p>
+          <ul class="mt-1.5 list-disc space-y-1 pl-4 font-mono text-[11px]">
+            <li>內部計算單位固定為瓦特 (W) 與效率小數 η ∈ (0, 1]</li>
+            <li>Pin = Pout / η，Ploss = Pin − Pout</li>
+            <li>當 η 由 96% 提升至 98% 時，熱損耗降低超過一半</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    import { efficiencyFromPowers, lossFromEfficiency } from '../../lib/calc/efficiency';
+    import {
+      fromEfficiencyFraction,
+      fromWatts,
+      toEfficiencyFraction,
+      toWatts,
+      type EfficiencyUnit,
+      type PowerUnit,
+    } from '../../lib/units';
+    import { formatNumber, parseStrictNumber } from '../../lib/format';
+
+    type EffMode = 'loss' | 'eff';
+
+    const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+    const modeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.eff-mode-btn'));
+    const fieldPin = el<HTMLDivElement>('eff-field-pin');
+    const fieldEta = el<HTMLDivElement>('eff-field-eta');
+
+    const pinInput = el<HTMLInputElement>('eff-pin');
+    const pinUnit = el<HTMLSelectElement>('eff-pin-unit');
+    const poutInput = el<HTMLInputElement>('eff-pout');
+    const poutUnit = el<HTMLSelectElement>('eff-pout-unit');
+    const etaInput = el<HTMLInputElement>('eff-eta');
+    const etaUnit = el<HTMLSelectElement>('eff-eta-unit');
+    const outUnit = el<HTMLSelectElement>('eff-out-unit');
+
+    const errorEl = el<HTMLDivElement>('eff-error');
+    const outPloss = el<HTMLDivElement>('eff-out-ploss');
+    const outPlossSi = el<HTMLDivElement>('eff-out-ploss-si');
+    const outPin = el<HTMLElement>('eff-out-pin');
+    const outEta = el<HTMLElement>('eff-out-eta');
+    const outEtaFrac = el<HTMLElement>('eff-out-eta-frac');
+
+    let mode: EffMode = 'loss';
+
+    function clearOutputs() {
+      outPloss.textContent = '—';
+      outPlossSi.textContent = '—';
+      outPin.textContent = '—';
+      outEta.textContent = '—';
+      outEtaFrac.textContent = '—';
+    }
+
+    function updateModeUi() {
+      fieldPin.hidden = mode === 'loss';
+      fieldEta.hidden = mode === 'eff';
+
+      for (const btn of modeBtns) {
+        const active = (btn.dataset.mode as EffMode) === mode;
+        btn.setAttribute('aria-selected', String(active));
+        btn.classList.toggle('border-sky-600', active);
+        btn.classList.toggle('bg-sky-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('dark:border-sky-500', active);
+        btn.classList.toggle('dark:bg-sky-500', active);
+        btn.classList.toggle('dark:text-slate-950', active);
+
+        btn.classList.toggle('border-slate-200', !active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-slate-700', !active);
+        btn.classList.toggle('dark:border-slate-800', !active);
+        btn.classList.toggle('dark:bg-slate-900', !active);
+        btn.classList.toggle('dark:text-slate-200', !active);
+      }
+    }
+
+    function compute() {
+      errorEl.hidden = true;
+      const displayUnit = outUnit.value as PowerUnit;
+
+      try {
+        const poutW = toWatts(parseStrictNumber(poutInput.value), poutUnit.value as PowerUnit);
+
+        let pinW: number;
+        let plossW: number;
+        let etaFrac: number;
+
+        if (mode === 'loss') {
+          etaFrac = toEfficiencyFraction(parseStrictNumber(etaInput.value), etaUnit.value as EfficiencyUnit);
+          const r = lossFromEfficiency({ pout: poutW, efficiency: etaFrac });
+          pinW = r.pin;
+          plossW = r.ploss;
+        } else {
+          pinW = toWatts(parseStrictNumber(pinInput.value), pinUnit.value as PowerUnit);
+          const r = efficiencyFromPowers({ pin: pinW, pout: poutW });
+          etaFrac = r.efficiency;
+          plossW = r.ploss;
+        }
+
+        const plossDisp = fromWatts(plossW, displayUnit);
+        const pinDisp = fromWatts(pinW, displayUnit);
+
+        outPloss.textContent = `${formatNumber(plossDisp, 3)} ${displayUnit}`;
+        outPlossSi.textContent = displayUnit === 'W'
+          ? `= ${formatNumber(fromWatts(plossW, 'kW'), 5)} kW`
+          : `= ${formatNumber(plossW, 3)} W`;
+        outPin.textContent = `${formatNumber(pinDisp, 3)} ${displayUnit}`;
+        outEta.textContent = `${formatNumber(fromEfficiencyFraction(etaFrac, '%'), 3)} %`;
+        outEtaFrac.textContent = `η = ${formatNumber(etaFrac, 5)}`;
+      } catch (err) {
+        clearOutputs();
+        const message = err instanceof RangeError ? err.message : '輸入數值無效，請檢查各欄位。';
+        errorEl.textContent = `輸入錯誤：${message}`;
+        errorEl.hidden = false;
+      }
+    }
+
+    const presets: Record<string, { pout: string; poutU: PowerUnit; eta: string; outU: PowerUnit }> = {
+      psu6k: { pout: '6', poutU: 'kW', eta: '98', outU: 'W' },
+      shelf33k: { pout: '33', poutU: 'kW', eta: '97.5', outU: 'W' },
+      row1m: { pout: '1.2', poutU: 'MW', eta: '96.5', outU: 'kW' },
+    };
+
+    for (const btn of document.querySelectorAll<HTMLButtonElement>('.eff-preset')) {
+      btn.addEventListener('click', () => {
+        const p = presets[btn.dataset.preset ?? 'psu6k'];
+        if (!p) return;
+        mode = 'loss';
+        poutInput.value = p.pout;
+        poutUnit.value = p.poutU;
+        etaInput.value = p.eta;
+        etaUnit.value = '%';
+        outUnit.value = p.outU;
+        updateModeUi();
+        compute();
+      });
+    }
+
+    for (const btn of modeBtns) {
+      btn.addEventListener('click', () => {
+        mode = (btn.dataset.mode as EffMode) ?? 'loss';
+        updateModeUi();
+        compute();
+      });
+    }
+
+    const form = el<HTMLFormElement>('eff-form');
+    form.addEventListener('input', compute);
+    form.addEventListener('change', compute);
+    updateModeUi();
+    compute();
+  </script>
+</BaseLayout>

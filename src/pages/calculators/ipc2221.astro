@@ -1,0 +1,334 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="PCB 走線溫升與線寬計算器 (IPC-2221)"
+  description="依據 IPC-2221 計算 PCB 外層/內層走線寬度、載流量與溫升 ΔT，支援 mil/mm、oz/µm、°C/°F 單位切換。"
+>
+  <div class="mx-auto max-w-5xl space-y-6">
+    <div class="space-y-1">
+      <p class="font-mono text-xs font-semibold text-sky-600 dark:text-sky-400">CALC-02 · IPC-2221</p>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">PCB 走線溫升與線寬計算器</h1>
+      <p class="text-sm text-slate-600 dark:text-slate-300">
+        依 IPC-2221 經驗曲線 <code class="font-mono">I = k · ΔT^0.44 · A^0.725</code>（外層 k = 0.048，內層 k = 0.024）三向求解，適用範圍 I ≤ 35 A、10 °C ≤ ΔT ≤ 100 °C。
+      </p>
+    </div>
+
+    <!-- Mode selector -->
+    <div id="ipc-modes" role="tablist" aria-label="計算模式" class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <button type="button" role="tab" data-mode="width" aria-selected="true" class="ipc-mode-btn rounded-xl border border-sky-600 bg-sky-600 px-4 py-2.5 text-left text-xs font-semibold text-white transition-colors dark:border-sky-500 dark:bg-sky-500 dark:text-slate-950">
+        <div class="font-mono text-[11px] opacity-80">MODE 1</div>
+        <div>求最小走線寬度 (I, ΔT → W)</div>
+      </button>
+      <button type="button" role="tab" data-mode="current" aria-selected="false" class="ipc-mode-btn rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-left text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-700">
+        <div class="font-mono text-[11px] opacity-70">MODE 2</div>
+        <div>求最大載流量 (W, ΔT → I)</div>
+      </button>
+      <button type="button" role="tab" data-mode="rise" aria-selected="false" class="ipc-mode-btn rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-left text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-700">
+        <div class="font-mono text-[11px] opacity-70">MODE 3</div>
+        <div>求走線溫升 (I, W → ΔT)</div>
+      </button>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-12">
+      <!-- Inputs -->
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-6 dark:border-slate-800 dark:bg-slate-900/70">
+        <h2 class="mb-4 text-sm font-bold tracking-wide text-slate-900 uppercase dark:text-white">輸入參數</h2>
+        <form id="ipc-form" class="space-y-4" novalidate>
+          <!-- Layer -->
+          <div>
+            <label for="ipc-layer" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">走線層別</label>
+            <select id="ipc-layer" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+              <option value="external" selected>外層 External Layer (k = 0.048)</option>
+              <option value="internal">內層 Internal Layer (k = 0.024)</option>
+            </select>
+          </div>
+
+          <!-- Copper thickness -->
+          <div>
+            <div class="mb-1 flex items-center justify-between">
+              <label for="ipc-thickness" class="text-xs font-medium text-slate-700 dark:text-slate-300">銅箔厚度（1 oz = 1.378 mil ≈ 35 µm）</label>
+              <div class="flex gap-1">
+                <button type="button" data-oz="0.5" class="oz-quick rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 hover:bg-sky-100 hover:text-sky-700 dark:bg-slate-800 dark:text-slate-300">0.5oz</button>
+                <button type="button" data-oz="1" class="oz-quick rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 hover:bg-sky-100 hover:text-sky-700 dark:bg-slate-800 dark:text-slate-300">1oz</button>
+                <button type="button" data-oz="2" class="oz-quick rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 hover:bg-sky-100 hover:text-sky-700 dark:bg-slate-800 dark:text-slate-300">2oz</button>
+                <button type="button" data-oz="3" class="oz-quick rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 hover:bg-sky-100 hover:text-sky-700 dark:bg-slate-800 dark:text-slate-300">3oz</button>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <input id="ipc-thickness" type="number" step="any" value="1" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm tabular-nums focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+              <select id="ipc-thickness-unit" aria-label="銅厚單位" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <option value="oz" selected>oz/ft²</option>
+                <option value="mil">mil</option>
+                <option value="um">µm</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Current -->
+          <div id="field-current">
+            <label for="ipc-current" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">走線電流 I</label>
+            <div class="flex gap-2">
+              <input id="ipc-current" type="number" step="any" value="5" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm tabular-nums focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+              <select id="ipc-current-unit" aria-label="電流單位" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <option value="A" selected>A</option>
+                <option value="mA">mA</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Width -->
+          <div id="field-width" hidden>
+            <label for="ipc-width" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">走線寬度 W</label>
+            <div class="flex gap-2">
+              <input id="ipc-width" type="number" step="any" value="100" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm tabular-nums focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+              <select id="ipc-width-unit" aria-label="線寬單位" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <option value="mil" selected>mil</option>
+                <option value="mm">mm</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Delta T -->
+          <div id="field-dt">
+            <label for="ipc-dt" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">允許溫升 ΔT（相對環境溫度之溫差）</label>
+            <div class="flex gap-2">
+              <input id="ipc-dt" type="number" step="any" value="10" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm tabular-nums focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+              <select id="ipc-dt-unit" aria-label="溫升單位" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <option value="C" selected>°C</option>
+                <option value="F">°F</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Outputs -->
+      <section class="space-y-4 lg:col-span-6">
+        <div id="ipc-error" hidden role="alert" class="rounded-xl border border-red-300 bg-red-50 p-4 text-xs font-medium text-red-800 dark:border-red-500/40 dark:bg-red-950/60 dark:text-red-200"></div>
+
+        <div id="ipc-warning" hidden role="status" class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs font-medium text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/60 dark:text-amber-200"></div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/70">
+          <h2 class="mb-4 text-sm font-bold tracking-wide text-slate-900 uppercase dark:text-white">計算結果</h2>
+
+          <div class="rounded-xl border border-sky-200 bg-sky-50/70 p-4 dark:border-sky-500/30 dark:bg-sky-950/30">
+            <div id="ipc-primary-label" class="text-xs font-semibold text-sky-900 dark:text-sky-200">最小所需走線寬度</div>
+            <div id="ipc-primary-value" class="mt-1 font-mono text-2xl font-bold text-sky-700 tabular-nums dark:text-sky-300">—</div>
+            <div id="ipc-secondary-value" class="mt-0.5 font-mono text-xs text-slate-600 tabular-nums dark:text-slate-400">—</div>
+          </div>
+
+          <dl class="mt-4 grid grid-cols-2 gap-3">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+              <dt class="text-[11px] font-medium text-slate-500 dark:text-slate-400">截面積 A (mil²)</dt>
+              <dd id="ipc-area-mil2" class="mt-1 font-mono text-base font-bold text-slate-900 tabular-nums dark:text-white">—</dd>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+              <dt class="text-[11px] font-medium text-slate-500 dark:text-slate-400">截面積 A (mm²)</dt>
+              <dd id="ipc-area-mm2" class="mt-1 font-mono text-base font-bold text-slate-900 tabular-nums dark:text-white">—</dd>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+              <dt class="text-[11px] font-medium text-slate-500 dark:text-slate-400">換算銅厚</dt>
+              <dd id="ipc-thick-out" class="mt-1 font-mono text-xs font-semibold text-slate-800 tabular-nums dark:text-slate-200">—</dd>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+              <dt class="text-[11px] font-medium text-slate-500 dark:text-slate-400">曲線係數 k</dt>
+              <dd id="ipc-k-out" class="mt-1 font-mono text-xs font-semibold text-slate-800 tabular-nums dark:text-slate-200">—</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-400">
+          <p class="font-semibold text-slate-700 dark:text-slate-300">IPC-2221 範圍與換算說明</p>
+          <ul class="mt-1.5 list-disc space-y-1 pl-4 font-mono text-[11px]">
+            <li>1 mil = 0.0254 mm；1 oz/ft² = 1.378 mil ≈ 35.0 µm</li>
+            <li>溫升為溫差：ΔT(°F) = ΔT(°C) × 9/5（無 +32 偏移）</li>
+            <li>有效曲線擬合區間：I ≤ 35 A 且 10 °C ≤ ΔT ≤ 100 °C</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    import {
+      IPC2221_K,
+      traceCurrent,
+      traceTemperatureRise,
+      traceWidth,
+      type IpcWarning,
+      type Layer,
+    } from '../../lib/calc/ipc2221';
+    import {
+      deltaCtoF,
+      fromAmps,
+      milToMm,
+      milToUm,
+      tempRiseToC,
+      thicknessToMil,
+      toAmps,
+      widthToMil,
+      type CopperThicknessUnit,
+      type CurrentUnit,
+      type TempRiseUnit,
+      type TraceWidthUnit,
+    } from '../../lib/units';
+    import { formatNumber, parseStrictNumber } from '../../lib/format';
+
+    type CalcMode = 'width' | 'current' | 'rise';
+
+    const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+    const modeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.ipc-mode-btn'));
+    const layerSelect = el<HTMLSelectElement>('ipc-layer');
+    const thickInput = el<HTMLInputElement>('ipc-thickness');
+    const thickUnit = el<HTMLSelectElement>('ipc-thickness-unit');
+    const currentInput = el<HTMLInputElement>('ipc-current');
+    const currentUnit = el<HTMLSelectElement>('ipc-current-unit');
+    const widthInput = el<HTMLInputElement>('ipc-width');
+    const widthUnit = el<HTMLSelectElement>('ipc-width-unit');
+    const dtInput = el<HTMLInputElement>('ipc-dt');
+    const dtUnit = el<HTMLSelectElement>('ipc-dt-unit');
+
+    const fieldCurrent = el<HTMLDivElement>('field-current');
+    const fieldWidth = el<HTMLDivElement>('field-width');
+    const fieldDt = el<HTMLDivElement>('field-dt');
+
+    const errorEl = el<HTMLDivElement>('ipc-error');
+    const warningEl = el<HTMLDivElement>('ipc-warning');
+    const primaryLabel = el<HTMLDivElement>('ipc-primary-label');
+    const primaryValue = el<HTMLDivElement>('ipc-primary-value');
+    const secondaryValue = el<HTMLDivElement>('ipc-secondary-value');
+    const areaMil2El = el<HTMLElement>('ipc-area-mil2');
+    const areaMm2El = el<HTMLElement>('ipc-area-mm2');
+    const thickOutEl = el<HTMLElement>('ipc-thick-out');
+    const kOutEl = el<HTMLElement>('ipc-k-out');
+
+    let mode: CalcMode = 'width';
+
+    function clearOutputs() {
+      primaryValue.textContent = '—';
+      secondaryValue.textContent = '—';
+      areaMil2El.textContent = '—';
+      areaMm2El.textContent = '—';
+      thickOutEl.textContent = '—';
+      kOutEl.textContent = '—';
+    }
+
+    function showWarnings(warnings: IpcWarning[]) {
+      if (warnings.length === 0) {
+        warningEl.hidden = true;
+        return;
+      }
+      const details: string[] = [];
+      if (warnings.includes('CURRENT_OUT_OF_RANGE')) details.push('電流 > 35 A');
+      if (warnings.includes('DELTA_T_OUT_OF_RANGE')) details.push('ΔT < 10 °C 或 > 100 °C');
+      warningEl.textContent = `警告：超出 IPC-2221 曲線擬合範圍，結果僅供參考（${details.join('；')}）`;
+      warningEl.hidden = false;
+    }
+
+    function updateModeUi() {
+      fieldCurrent.hidden = mode === 'current';
+      fieldWidth.hidden = mode === 'width';
+      fieldDt.hidden = mode === 'rise';
+
+      for (const btn of modeBtns) {
+        const active = (btn.dataset.mode as CalcMode) === mode;
+        btn.setAttribute('aria-selected', String(active));
+        btn.classList.toggle('border-sky-600', active);
+        btn.classList.toggle('bg-sky-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('dark:border-sky-500', active);
+        btn.classList.toggle('dark:bg-sky-500', active);
+        btn.classList.toggle('dark:text-slate-950', active);
+
+        btn.classList.toggle('border-slate-200', !active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-slate-700', !active);
+        btn.classList.toggle('dark:border-slate-800', !active);
+        btn.classList.toggle('dark:bg-slate-900', !active);
+        btn.classList.toggle('dark:text-slate-200', !active);
+      }
+    }
+
+    function compute() {
+      errorEl.hidden = true;
+      warningEl.hidden = true;
+
+      const layer = layerSelect.value as Layer;
+      const thickMil = thicknessToMil(
+        parseStrictNumber(thickInput.value),
+        thickUnit.value as CopperThicknessUnit,
+      );
+
+      try {
+        let areaMil2 = 0;
+        let warnings: IpcWarning[] = [];
+
+        if (mode === 'width') {
+          const currentA = toAmps(parseStrictNumber(currentInput.value), currentUnit.value as CurrentUnit);
+          const deltaTC = tempRiseToC(parseStrictNumber(dtInput.value), dtUnit.value as TempRiseUnit);
+          const r = traceWidth({ current: currentA, thicknessMil: thickMil, deltaT: deltaTC, layer });
+          areaMil2 = r.areaMil2;
+          warnings = r.warnings;
+          primaryLabel.textContent = '最小所需走線寬度';
+          primaryValue.textContent = `${formatNumber(r.widthMil, 3)} mil`;
+          secondaryValue.textContent = `= ${formatNumber(milToMm(r.widthMil), 3)} mm`;
+        } else if (mode === 'current') {
+          const widthMil = widthToMil(parseStrictNumber(widthInput.value), widthUnit.value as TraceWidthUnit);
+          const deltaTC = tempRiseToC(parseStrictNumber(dtInput.value), dtUnit.value as TempRiseUnit);
+          const r = traceCurrent({ widthMil, thicknessMil: thickMil, deltaT: deltaTC, layer });
+          areaMil2 = r.areaMil2;
+          warnings = r.warnings;
+          primaryLabel.textContent = '最大允許載流量';
+          primaryValue.textContent = `${formatNumber(r.current, 3)} A`;
+          secondaryValue.textContent = `= ${formatNumber(fromAmps(r.current, 'mA'), 1)} mA`;
+        } else {
+          const currentA = toAmps(parseStrictNumber(currentInput.value), currentUnit.value as CurrentUnit);
+          const widthMil = widthToMil(parseStrictNumber(widthInput.value), widthUnit.value as TraceWidthUnit);
+          const r = traceTemperatureRise({ current: currentA, widthMil, thicknessMil: thickMil, layer });
+          areaMil2 = r.areaMil2;
+          warnings = r.warnings;
+          primaryLabel.textContent = '預估走線溫升 ΔT';
+          primaryValue.textContent = `${formatNumber(r.deltaT, 2)} °C`;
+          secondaryValue.textContent = `= ${formatNumber(deltaCtoF(r.deltaT), 2)} °F（溫差）`;
+        }
+
+        const areaMm2 = milToMm(1) * milToMm(1) * areaMil2;
+        areaMil2El.textContent = `${formatNumber(areaMil2, 3)} mil²`;
+        areaMm2El.textContent = `${formatNumber(areaMm2, 4)} mm²`;
+        thickOutEl.textContent = `${formatNumber(thickMil, 3)} mil (${formatNumber(milToUm(thickMil), 1)} µm)`;
+        kOutEl.textContent = `${IPC2221_K[layer]} (${layer})`;
+        showWarnings(warnings);
+      } catch (err) {
+        clearOutputs();
+        const message = err instanceof RangeError ? err.message : '輸入數值無效，請檢查各欄位。';
+        errorEl.textContent = `輸入錯誤：${message}`;
+        errorEl.hidden = false;
+      }
+    }
+
+    for (const btn of modeBtns) {
+      btn.addEventListener('click', () => {
+        mode = (btn.dataset.mode as CalcMode) ?? 'width';
+        updateModeUi();
+        compute();
+      });
+    }
+
+    for (const btn of document.querySelectorAll<HTMLButtonElement>('.oz-quick')) {
+      btn.addEventListener('click', () => {
+        thickInput.value = btn.dataset.oz ?? '1';
+        thickUnit.value = 'oz';
+        compute();
+      });
+    }
+
+    const form = el<HTMLFormElement>('ipc-form');
+    form.addEventListener('input', compute);
+    form.addEventListener('change', compute);
+    updateModeUi();
+    compute();
+  </script>
+</BaseLayout>
