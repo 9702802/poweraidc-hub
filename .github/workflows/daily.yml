@@ -1,0 +1,595 @@
+name: Daily Publish
+
+on:
+  schedule:
+    - cron: '0 6 * * *' # Daily at 06:00 UTC (14:00 UTC+8)
+  workflow_dispatch:
+    inputs:
+      force_deploy:
+        description: 'Build and deploy even when no new daily items are collected'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-publish
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '22'
+  CF_PAGES_PROJECT: poweraidc-hub
+  SITE_URL: ${{ vars.SITE_URL || 'https://poweraidc-hub.pages.dev' }}
+
+jobs:
+  publish:
+    name: Collect, Validate, Build, Deploy & Verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      should_commit: ${{ steps.state.outputs.should_commit }}
+      run_date: ${{ steps.state.outputs.run_date }}
+      items_published: ${{ steps.state.outputs.items_published }}
+      status_json: ${{ steps.state.outputs.status_json }}
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Initialize run state
+        id: init
+        shell: bash
+        run: |
+          RUN_DATE="$(date -u +%Y-%m-%d)"
+          echo "run_date=${RUN_DATE}" >> "$GITHUB_OUTPUT"
+          cat > "$RUNNER_TEMP/run-status.json" <<EOF
+          {
+            "status": "validation_failed",
+            "runId": "${GITHUB_RUN_ID}",
+            "date": "${RUN_DATE}",
+            "sourcesChecked": 0,
+            "sourcesBlocked": [],
+            "itemsProposed": 0,
+            "itemsPublished": 0,
+            "rejected": [],
+            "version": ""
+          }
+          EOF
+          cat > "$RUNNER_TEMP/collect-report.json" <<EOF
+          {
+            "sourcesChecked": 0,
+            "sourcesBlocked": []
+          }
+          EOF
+
+      # Step 1: collect (Dot writes new src/content/daily/*.md and data/snapshots/*.txt into working tree)
+      - name: 1. Collect daily content
+        id: collect
+        shell: bash
+        env:
+          DOT_COLLECT_CMD: ${{ vars.DOT_COLLECT_CMD || '' }}
+          COLLECT_REPORT_PATH: ${{ runner.temp }}/collect-report.json
+        run: |
+          set -euo pipefail
+          if [ -n "${DOT_COLLECT_CMD}" ]; then
+            echo "Running configured collector command..."
+            bash -c "${DOT_COLLECT_CMD}"
+          elif [ -f "scripts/collect/collect.ts" ]; then
+            echo "Running scripts/collect/collect.ts..."
+            npx tsx scripts/collect/collect.ts --report "${COLLECT_REPORT_PATH}"
+          else
+            echo "No collector script present yet; continuing with empty collection."
+          fi
+
+      # Step 2: validate (direct invocations — never via npm run)
+      - name: 2a. Typecheck and unit/acceptance tests
+        id: check_code
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx tsc --noEmit
+          npx vitest run
+
+      - name: 2b. Validate content, prune invalid new items, and verify git boundary
+        id: validate_content
+        shell: bash
+        env:
+          FORCE_DEPLOY: ${{ inputs.force_deploy || false }}
+        run: |
+          set -euo pipefail
+
+          # Ensure Dot only added untracked files inside src/content/daily/ and data/snapshots/
+          node --input-type=module <<'NODE'
+          import { execSync } from 'node:child_process';
+          import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+          import { posix } from 'node:path';
+
+          const tempDir = process.env.RUNNER_TEMP;
+          const statusPath = `${tempDir}/run-status.json`;
+          const collectPath = `${tempDir}/collect-report.json`;
+          const reportPath = `${tempDir}/validation-report.json`;
+          const finalReportPath = `${tempDir}/validation-report-final.json`;
+          const status = JSON.parse(readFileSync(statusPath, 'utf8'));
+          const collect = existsSync(collectPath) ? JSON.parse(readFileSync(collectPath, 'utf8')) : { sourcesChecked: 0, sourcesBlocked: [] };
+
+          status.sourcesChecked = Number(collect.sourcesChecked || 0);
+          const blockedSet = new Set(Array.isArray(collect.sourcesBlocked) ? collect.sourcesBlocked : []);
+
+          function saveStatus(next) {
+            writeFileSync(statusPath, JSON.stringify(next, null, 2) + '\n');
+          }
+
+          function checkGitBoundary() {
+            const out = execSync('git status --porcelain -uall', { encoding: 'utf8' });
+            const lines = out.split(/\r?\n/).filter(Boolean);
+            const newDaily = [];
+            const newSnapshots = [];
+            for (const line of lines) {
+              const code = line.slice(0, 2);
+              const file = line.slice(3).replace(/^"|"$/g, '').replace(/\\/g, '/');
+              if (code !== '??') {
+                throw new Error(`Disallowed modification to tracked file: ${line}`);
+              }
+              if (file.startsWith('src/content/daily/')) {
+                newDaily.push(file);
+              } else if (file.startsWith('data/snapshots/')) {
+                newSnapshots.push(file);
+              } else {
+                throw new Error(`Disallowed untracked file outside content/snapshots: ${file}`);
+              }
+            }
+            return { newDaily, newSnapshots };
+          }
+
+          const trackedDaily = new Set(
+            execSync('git ls-files src/content/daily', { encoding: 'utf8' })
+              .split(/\r?\n/)
+              .map((s) => s.trim().replace(/\\/g, '/'))
+              .filter((s) => s.endsWith('.md')),
+          );
+
+          let { newDaily, newSnapshots } = checkGitBoundary();
+          status.itemsProposed = newDaily.length;
+
+          // Run independent validator directly
+          let validatorExit = 0;
+          try {
+            execSync(`npx tsx scripts/validate/validate-content.ts --report "${reportPath}"`, { stdio: 'inherit' });
+          } catch (err) {
+            validatorExit = err.status ?? 1;
+          }
+
+          const report = existsSync(reportPath) ? JSON.parse(readFileSync(reportPath, 'utf8')) : { issues: [] };
+          const issues = Array.isArray(report.issues) ? report.issues : [];
+
+          const oldIssues = [];
+          const newIssuesByFile = new Map();
+          for (const issue of issues) {
+            const normFile = String(issue.file || '').replace(/\\/g, '/');
+            if (trackedDaily.has(normFile)) {
+              oldIssues.push({ file: normFile, code: issue.code, detail: issue.detail });
+            } else {
+              if (!newIssuesByFile.has(normFile)) newIssuesByFile.set(normFile, []);
+              newIssuesByFile.get(normFile).push(issue);
+            }
+          }
+
+          if (oldIssues.length > 0 || (validatorExit !== 0 && issues.length === 0)) {
+            status.status = 'validation_failed';
+            status.rejected = oldIssues.map((i) => ({ file: i.file, code: i.code }));
+            status.sourcesBlocked = [...blockedSet];
+            saveStatus(status);
+            console.error('Existing content failed validation:', oldIssues);
+            process.exit(1);
+          }
+
+          // Delete failing NEW items and record rejections / blocked sources
+          const rejected = [];
+          for (const [file, fileIssues] of newIssuesByFile.entries()) {
+            const hasBlocked = fileIssues.some((i) => i.code === 'SOURCE_BLOCKED');
+            if (hasBlocked && existsSync(file)) {
+              const raw = readFileSync(file, 'utf8');
+              const m = /^sourceUrl:\s*(\S+)/m.exec(raw);
+              if (m?.[1]) blockedSet.add(m[1].replace(/^["']|["']$/g, ''));
+            }
+            for (const i of fileIssues) {
+              rejected.push({ file, code: i.code });
+            }
+            if (existsSync(file)) {
+              console.log(`Removing invalid new item: ${file}`);
+              rmSync(file, { force: true });
+            }
+          }
+
+          // Clean up unreferenced new snapshots so rejected items leave no orphan snapshots
+          const remainingDaily = execSync('git ls-files src/content/daily', { encoding: 'utf8' })
+            .split(/\r?\n/)
+            .filter((s) => s.endsWith('.md'))
+            .concat(checkGitBoundary().newDaily.filter((s) => s.endsWith('.md')));
+
+          const referencedHashes = new Set();
+          for (const f of remainingDaily) {
+            if (!existsSync(f)) continue;
+            const raw = readFileSync(f, 'utf8');
+            const m = /snapshotSha256:\s*["']?([0-9a-f]{64})["']?/.exec(raw);
+            if (m?.[1]) referencedHashes.add(m[1]);
+          }
+          for (const snap of newSnapshots) {
+            const base = posix.basename(snap);
+            const m = /^([0-9a-f]{64})\.txt$/.exec(base);
+            if (!m || !referencedHashes.has(m[1])) {
+              if (existsSync(snap)) {
+                console.log(`Removing unreferenced new snapshot: ${snap}`);
+                rmSync(snap, { force: true });
+              }
+            }
+          }
+
+          // Re-run validator if any new items were removed to guarantee a clean set
+          if (newIssuesByFile.size > 0) {
+            try {
+              execSync(`npx tsx scripts/validate/validate-content.ts --report "${finalReportPath}"`, { stdio: 'inherit' });
+            } catch {
+              status.status = 'validation_failed';
+              status.rejected = rejected;
+              status.sourcesBlocked = [...blockedSet];
+              saveStatus(status);
+              console.error('Re-validation failed after removing invalid new items.');
+              process.exit(1);
+            }
+          }
+
+          // Final strict git status boundary check
+          const after = checkGitBoundary();
+          const validNewCount = after.newDaily.filter((f) => f.endsWith('.md')).length;
+
+          status.rejected = rejected;
+          status.sourcesBlocked = [...blockedSet];
+          status.itemsPublished = 0;
+
+          const forceDeploy = process.env.FORCE_DEPLOY === 'true';
+          let shouldBuild = false;
+          if (validNewCount > 0) {
+            shouldBuild = true;
+          } else if (forceDeploy) {
+            shouldBuild = true;
+            status.status = blockedSet.size > 0 ? 'source_blocked' : 'checked_no_qualifying_update';
+          } else {
+            status.status = blockedSet.size > 0 ? 'source_blocked' : 'checked_no_qualifying_update';
+          }
+
+          saveStatus(status);
+
+          const outFile = process.env.GITHUB_OUTPUT;
+          const lines = [
+            `should_build=${shouldBuild}`,
+            `valid_new_count=${validNewCount}`,
+            `new_files_count=${after.newDaily.length + after.newSnapshots.length}`,
+          ];
+          writeFileSync(outFile, lines.join('\n') + '\n', { flag: 'a' });
+          writeFileSync(`${tempDir}/new-files.txt`, [...after.newDaily, ...after.newSnapshots].join('\n') + '\n');
+          NODE
+
+      # Step 3: build (produces dist/version.json and dist/rss.xml)
+      - name: 3. Build static site
+        id: build
+        if: steps.validate_content.outputs.should_build == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx astro build
+
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+
+          const versionJson = JSON.parse(readFileSync('dist/version.json', 'utf8'));
+          const rssXml = readFileSync('dist/rss.xml', 'utf8');
+
+          if (!versionJson.version || !versionJson.builtAt || typeof versionJson.itemCount !== 'number') {
+            throw new Error(`Invalid dist/version.json: ${JSON.stringify(versionJson)}`);
+          }
+          if (versionJson.latestFingerprint && !rssXml.includes(versionJson.latestFingerprint)) {
+            throw new Error(`dist/rss.xml does not contain latestFingerprint ${versionJson.latestFingerprint}`);
+          }
+
+          const statusPath = `${process.env.RUNNER_TEMP}/run-status.json`;
+          const status = JSON.parse(readFileSync(statusPath, 'utf8'));
+          status.version = versionJson.version;
+          writeFileSync(statusPath, JSON.stringify(status, null, 2) + '\n');
+
+          writeFileSync(
+            process.env.GITHUB_OUTPUT,
+            [
+              `expected_version=${versionJson.version}`,
+              `latest_fingerprint=${versionJson.latestFingerprint || ''}`,
+            ].join('\n') + '\n',
+            { flag: 'a' },
+          );
+          NODE
+
+      # Step 4: deploy (wrangler direct upload to Cloudflare Pages)
+      - name: 4a. Record previous production deployment ID for rollback
+        id: prev_deploy
+        if: steps.validate_content.outputs.should_build == 'true'
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          PREV_ID="$(curl -fsS \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/${CF_PAGES_PROJECT}/deployments?env=production&per_page=1" \
+            | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.result?.[0]?.id ?? '');" || true)"
+          echo "prev_deployment_id=${PREV_ID}" >> "$GITHUB_OUTPUT"
+          echo "Previous production deployment ID: ${PREV_ID:-none}"
+
+      - name: 4b. Deploy dist to Cloudflare Pages
+        id: deploy
+        if: steps.validate_content.outputs.should_build == 'true'
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if ! npx wrangler pages deploy dist \
+            --project-name="${CF_PAGES_PROJECT}" \
+            --branch=main \
+            --commit-hash="${GITHUB_SHA}"; then
+            node -e "
+              const fs = require('fs');
+              const p = process.env.RUNNER_TEMP + '/run-status.json';
+              const s = JSON.parse(fs.readFileSync(p, 'utf8'));
+              s.status = 'deploy_failed';
+              fs.writeFileSync(p, JSON.stringify(s, null, 2) + '\n');
+            "
+            exit 1
+          fi
+
+      # Step 5: read back (5 retries, 10s interval) + Cloudflare rollback on verify_failed
+      - name: 5. Read back live version.json and rss.xml (rollback on mismatch)
+        id: readback
+        if: steps.validate_content.outputs.should_build == 'true'
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          EXPECTED_VERSION: ${{ steps.build.outputs.expected_version }}
+          EXPECTED_FINGERPRINT: ${{ steps.build.outputs.latest_fingerprint }}
+          PREV_DEPLOYMENT_ID: ${{ steps.prev_deploy.outputs.prev_deployment_id }}
+          VALID_NEW_COUNT: ${{ steps.validate_content.outputs.valid_new_count }}
+        run: |
+          set -euo pipefail
+          BASE_URL="${SITE_URL%/}"
+          VERIFIED=false
+
+          for attempt in 1 2 3 4 5; do
+            echo "Read-back verification attempt ${attempt}/5..."
+            CB="${GITHUB_RUN_ID}-${attempt}"
+            LIVE_VERSION="$(curl -fsS -H 'Cache-Control: no-cache' "${BASE_URL}/version.json?cb=${CB}" \
+              | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.version ?? '');" 2>/dev/null || true)"
+            LIVE_RSS="$(curl -fsS -H 'Cache-Control: no-cache' "${BASE_URL}/rss.xml?cb=${CB}" 2>/dev/null || true)"
+
+            VERSION_OK=false
+            RSS_OK=false
+            if [ "${LIVE_VERSION}" = "${EXPECTED_VERSION}" ]; then
+              VERSION_OK=true
+            fi
+            if [ -n "${EXPECTED_FINGERPRINT}" ]; then
+              if printf '%s' "${LIVE_RSS}" | grep -Fq "${EXPECTED_FINGERPRINT}"; then
+                RSS_OK=true
+              fi
+            else
+              if printf '%s' "${LIVE_RSS}" | grep -Fq "<rss"; then
+                RSS_OK=true
+              fi
+            fi
+
+            if [ "${VERSION_OK}" = "true" ] && [ "${RSS_OK}" = "true" ]; then
+              echo "Read-back verified: version=${LIVE_VERSION}"
+              VERIFIED=true
+              break
+            fi
+
+            echo "Mismatch (live_version='${LIVE_VERSION}', expected='${EXPECTED_VERSION}', rss_ok=${RSS_OK}). Waiting 10s..."
+            if [ "${attempt}" -lt 5 ]; then
+              sleep 10
+            fi
+          done
+
+          if [ "${VERIFIED}" != "true" ]; then
+            echo "::error::Read-back verification failed after 5 attempts. Rolling back Cloudflare Pages deployment."
+            if [ -n "${PREV_DEPLOYMENT_ID}" ]; then
+              curl -fsS -X POST \
+                -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+                -H "Content-Type: application/json" \
+                "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/${CF_PAGES_PROJECT}/deployments/${PREV_DEPLOYMENT_ID}/rollback" \
+                || echo "::warning::Automatic rollback request failed; manual intervention required."
+            else
+              echo "::warning::No previous deployment ID recorded; cannot roll back automatically."
+            fi
+
+            node -e "
+              const fs = require('fs');
+              const p = process.env.RUNNER_TEMP + '/run-status.json';
+              const s = JSON.parse(fs.readFileSync(p, 'utf8'));
+              s.status = 'verify_failed';
+              fs.writeFileSync(p, JSON.stringify(s, null, 2) + '\n');
+            "
+            exit 1
+          fi
+
+          # Mark pending_commit; commit job upgrades status to 'published' after git push succeeds
+          if [ "${VALID_NEW_COUNT}" -gt 0 ]; then
+            node -e "
+              const fs = require('fs');
+              const p = process.env.RUNNER_TEMP + '/run-status.json';
+              const s = JSON.parse(fs.readFileSync(p, 'utf8'));
+              s.status = 'verified_pending_commit';
+              s.itemsPublished = 0;
+              fs.writeFileSync(p, JSON.stringify(s, null, 2) + '\n');
+            "
+          fi
+
+      # Stage validated new files as artifact for the minimal-privilege commit job
+      - name: Stage validated content for commit job
+        if: fromJSON(steps.validate_content.outputs.valid_new_count || '0') > 0 && steps.readback.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGE_DIR="$RUNNER_TEMP/validated-content"
+          mkdir -p "$STAGE_DIR"
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            mkdir -p "$STAGE_DIR/$(dirname "$f")"
+            cp "$f" "$STAGE_DIR/$f"
+          done < "$RUNNER_TEMP/new-files.txt"
+
+      - name: Upload validated content artifact
+        if: fromJSON(steps.validate_content.outputs.valid_new_count || '0') > 0 && steps.readback.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: validated-daily-content
+          path: ${{ runner.temp }}/validated-content
+          retention-days: 1
+
+      - name: Export run state
+        id: state
+        if: always()
+        shell: bash
+        env:
+          VALID_NEW_COUNT: ${{ steps.validate_content.outputs.valid_new_count || '0' }}
+          READBACK_OUTCOME: ${{ steps.readback.outcome }}
+          RUN_DATE: ${{ steps.init.outputs.run_date }}
+        run: |
+          set -euo pipefail
+          SHOULD_COMMIT=false
+          if [ "${VALID_NEW_COUNT}" -gt 0 ] && [ "${READBACK_OUTCOME}" = "success" ]; then
+            SHOULD_COMMIT=true
+          fi
+          STATUS_JSON="$(node -e "const fs=require('fs'); console.log(JSON.stringify(JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/run-status.json','utf8'))));")"
+          {
+            echo "should_commit=${SHOULD_COMMIT}"
+            echo "run_date=${RUN_DATE}"
+            echo "items_published=${VALID_NEW_COUNT}"
+            echo "status_json=${STATUS_JSON}"
+          } >> "$GITHUB_OUTPUT"
+
+      # When commit job will not run, publish job writes the Job Summary and uploads run-status.json
+      - name: Write Job Summary (non-commit outcome)
+        if: always() && steps.state.outputs.should_commit != 'true'
+        shell: bash
+        run: |
+          node -e "
+            const fs = require('fs');
+            const s = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/run-status.json', 'utf8'));
+            const line = 'Daily publish status: **' + s.status + '** | date=' + s.date + ' | proposed=' + s.itemsProposed + ' | published=' + s.itemsPublished + ' | blocked=' + s.sourcesBlocked.length + ' | rejected=' + s.rejected.length + (s.version ? ' | version=' + s.version : '');
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, line + '\n');
+          "
+
+      - name: Upload run-status.json artifact (non-commit outcome)
+        if: always() && steps.state.outputs.should_commit != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-status.json
+          path: ${{ runner.temp }}/run-status.json
+          retention-days: 30
+
+  # Step 6: commit — ONLY this job holds contents: write permission
+  commit:
+    name: Commit Verified Daily Content
+    needs: publish
+    if: needs.publish.outputs.should_commit == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download validated content artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: validated-daily-content
+          path: .
+
+      - name: Restore run-status.json
+        shell: bash
+        env:
+          STATUS_JSON: ${{ needs.publish.outputs.status_json }}
+        run: |
+          printf '%s\n' "${STATUS_JSON}" > "$RUNNER_TEMP/run-status.json"
+
+      - name: 6. Verify content boundary and commit to main
+        shell: bash
+        env:
+          RUN_DATE: ${{ needs.publish.outputs.run_date }}
+          ITEMS_PUBLISHED: ${{ needs.publish.outputs.items_published }}
+        run: |
+          set -euo pipefail
+          # Defense-in-depth: confirm git status ONLY touches src/content/daily/ and data/snapshots/
+          BAD_FILES="$(git status --porcelain -uall | awk '{
+            code = substr($0, 1, 2);
+            path = substr($0, 4);
+            gsub(/^"|"$/, "", path);
+            if (code != "??" || (path !~ /^src\/content\/daily\// && path !~ /^data\/snapshots\//)) {
+              print $0;
+            }
+          }')"
+          if [ -n "${BAD_FILES}" ]; then
+            echo "::error::Unexpected files in commit job: ${BAD_FILES}"
+            exit 1
+          fi
+
+          git config user.name "dot-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/content/daily/ data/snapshots/
+          git commit -m "content: ${RUN_DATE} (${ITEMS_PUBLISHED} items) [run ${GITHUB_RUN_ID}]"
+          git push origin main
+
+          node -e "
+            const fs = require('fs');
+            const p = process.env.RUNNER_TEMP + '/run-status.json';
+            const s = JSON.parse(fs.readFileSync(p, 'utf8'));
+            s.status = 'published';
+            s.itemsPublished = Number(process.env.ITEMS_PUBLISHED || 0);
+            fs.writeFileSync(p, JSON.stringify(s, null, 2) + '\n');
+          "
+
+      - name: Write Job Summary
+        if: always()
+        shell: bash
+        run: |
+          node -e "
+            const fs = require('fs');
+            const s = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/run-status.json', 'utf8'));
+            const line = 'Daily publish status: **' + s.status + '** | date=' + s.date + ' | proposed=' + s.itemsProposed + ' | published=' + s.itemsPublished + ' | blocked=' + s.sourcesBlocked.length + ' | rejected=' + s.rejected.length + (s.version ? ' | version=' + s.version : '');
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, line + '\n');
+          "
+
+      - name: Upload run-status.json artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-status.json
+          path: ${{ runner.temp }}/run-status.json
+          retention-days: 30
