@@ -1,0 +1,12 @@
+Example Power Inc. announces EPX-5412 bus converter for AI server racks
+
+December 9, 2026 — Example Power Inc. today introduced the EPX-5412, a non-isolated 54 V to 12 V intermediate bus converter for ORv3 rack power shelves.
+
+Key specifications:
+- Input voltage: 40 V to 60 V
+- Output: 12 V, up to 1,200 W continuous
+- Switching frequency: 1 MHz
+- Peak efficiency: 97.8% at 54 V input, 25 °C ambient
+- Footprint: 58 mm x 36 mm
+
+Samples are available now. Datasheet revision B.

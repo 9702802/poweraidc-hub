@@ -4,9 +4,8 @@ on:
   push:
     branches:
       - main
-    paths-ignore:
-      - 'src/content/daily/**'
-      - 'data/snapshots/**'
+    # No paths-ignore: merging a Dot content PR must publish it.
+    # (Commits pushed by GITHUB_TOKEN never trigger workflows, so there is no loop.)
   schedule:
     - cron: '0 6 * * *' # Daily at 06:00 UTC (14:00 UTC+8)
   workflow_dispatch:
