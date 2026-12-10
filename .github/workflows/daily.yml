@@ -201,13 +201,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Download collected content artifact
-        if: needs.collect.outputs.has_collected_files == 'true'
-        uses: actions/download-artifact@v4
-        with:
-          name: collected-daily-content
-          path: .
-
       - name: Initialize run state
         id: init
         shell: bash
@@ -231,6 +224,82 @@ jobs:
             "version": ""
           }
           EOF
+
+      - name: Download collected content artifact to temp dir
+        if: needs.collect.outputs.has_collected_files == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: collected-daily-content
+          path: ${{ runner.temp }}/collected
+
+      - name: Verify and copy allowlisted collected files into repo
+        if: needs.collect.outputs.has_collected_files == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { constants, copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync } from 'node:fs';
+          import { dirname, join, relative, resolve } from 'node:path';
+
+          const collectedRoot = resolve(process.env.RUNNER_TEMP, 'collected');
+          const repoRoot = resolve(process.cwd());
+          const ALLOW_DAILY = /^src\/content\/daily\/[^/]+\.md$/;
+          const ALLOW_SNAPSHOT = /^data\/snapshots\/[0-9a-f]{64}\.txt$/;
+
+          const filesToCopy = [];
+          const rejected = [];
+
+          function walk(dir) {
+            for (const name of readdirSync(dir)) {
+              const full = join(dir, name);
+              const st = lstatSync(full);
+              const rel = relative(collectedRoot, full).replace(/\\/g, '/');
+              if (st.isSymbolicLink()) {
+                rejected.push(`symlink disallowed: ${rel}`);
+                continue;
+              }
+              if (st.isDirectory()) {
+                walk(full);
+                continue;
+              }
+              if (!st.isFile()) {
+                rejected.push(`non-regular file disallowed: ${rel}`);
+                continue;
+              }
+              if (!ALLOW_DAILY.test(rel) && !ALLOW_SNAPSHOT.test(rel)) {
+                rejected.push(`path not allowlisted: ${rel}`);
+                continue;
+              }
+              const dest = resolve(repoRoot, rel);
+              if (!dest.startsWith(`${repoRoot}/`) && !dest.startsWith(`${repoRoot}\\`)) {
+                rejected.push(`path escapes repo root: ${rel}`);
+                continue;
+              }
+              if (existsSync(dest)) {
+                rejected.push(`refusing to overwrite existing file: ${rel}`);
+                continue;
+              }
+              filesToCopy.push({ src: full, dest, rel });
+            }
+          }
+
+          if (existsSync(collectedRoot)) {
+            walk(collectedRoot);
+          }
+
+          if (rejected.length > 0) {
+            for (const reason of rejected) {
+              console.error(`::error::Collected artifact rejected — ${reason}`);
+            }
+            process.exit(1);
+          }
+
+          for (const { src, dest, rel } of filesToCopy) {
+            mkdirSync(dirname(dest), { recursive: true });
+            copyFileSync(src, dest, constants.COPYFILE_EXCL);
+            console.log(`Copied allowlisted artifact file: ${rel}`);
+          }
+          NODE
 
       # Step 2: validate (direct invocations — never via npm run)
       - name: 2a. Typecheck and unit/acceptance tests
