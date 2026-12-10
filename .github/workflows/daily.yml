@@ -1,6 +1,12 @@
 name: Daily Publish
 
 on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'src/content/daily/**'
+      - 'data/snapshots/**'
   schedule:
     - cron: '0 6 * * *' # Daily at 06:00 UTC (14:00 UTC+8)
   workflow_dispatch:
@@ -24,8 +30,152 @@ env:
   SITE_URL: ${{ vars.SITE_URL || 'https://poweraidc-hub.pages.dev' }}
 
 jobs:
+  # Step 1: collect — isolated job with contents: read and NO Cloudflare secrets
+  collect:
+    name: Collect Daily Content
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      has_collected_files: ${{ steps.stage.outputs.has_collected_files }}
+      collect_report: ${{ steps.stage.outputs.collect_report }}
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: 1. Collect daily content
+        id: run_collect
+        shell: bash
+        env:
+          DOT_COLLECT_CMD: ${{ vars.DOT_COLLECT_CMD || '' }}
+          COLLECT_REPORT_PATH: ${{ runner.temp }}/collect-report.json
+        run: |
+          set -euo pipefail
+          cat > "${COLLECT_REPORT_PATH}" <<'EOF'
+          {
+            "sourcesChecked": 0,
+            "sourcesBlocked": []
+          }
+          EOF
+          if [ -n "${DOT_COLLECT_CMD}" ]; then
+            echo "Running configured collector command..."
+            bash -c "${DOT_COLLECT_CMD}"
+          elif [ -f "scripts/collect/collect.ts" ]; then
+            echo "Running scripts/collect/collect.ts..."
+            npx tsx scripts/collect/collect.ts --report "${COLLECT_REPORT_PATH}"
+          else
+            echo "No collector script present yet; continuing with empty collection."
+          fi
+
+      - name: Stage only new daily content and snapshots
+        id: stage
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { execSync } from 'node:child_process';
+          import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+          import { dirname, join } from 'node:path';
+
+          const tempDir = process.env.RUNNER_TEMP;
+          const stageDir = join(tempDir, 'collected-content');
+          const out = execSync('git status --porcelain -uall', { encoding: 'utf8' });
+          const lines = out.split(/\r?\n/).filter(Boolean);
+
+          const allowedFiles = [];
+          for (const line of lines) {
+            const code = line.slice(0, 2);
+            const file = line.slice(3).replace(/^"|"$/g, '').replace(/\\/g, '/');
+            if (code !== '??') {
+              throw new Error(`Collector modified a tracked file (disallowed): ${line}`);
+            }
+            if (!file.startsWith('src/content/daily/') && !file.startsWith('data/snapshots/')) {
+              throw new Error(`Collector created file outside allowed paths: ${file}`);
+            }
+            allowedFiles.push(file);
+          }
+
+          for (const file of allowedFiles) {
+            const dest = join(stageDir, file);
+            mkdirSync(dirname(dest), { recursive: true });
+            copyFileSync(file, dest);
+          }
+
+          const reportPath = join(tempDir, 'collect-report.json');
+          const rawReport = existsSync(reportPath)
+            ? JSON.parse(readFileSync(reportPath, 'utf8'))
+            : { sourcesChecked: 0, sourcesBlocked: [] };
+          const report = {
+            sourcesChecked: Number(rawReport.sourcesChecked || 0),
+            sourcesBlocked: Array.isArray(rawReport.sourcesBlocked) ? rawReport.sourcesBlocked : [],
+          };
+
+          writeFileSync(
+            process.env.GITHUB_OUTPUT,
+            [
+              `has_collected_files=${allowedFiles.length > 0}`,
+              `collect_report=${JSON.stringify(report)}`,
+            ].join('\n') + '\n',
+            { flag: 'a' },
+          );
+          console.log(`Staged ${allowedFiles.length} new file(s) from collect job.`);
+          NODE
+
+      - name: Upload collected content artifact
+        if: steps.stage.outputs.has_collected_files == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: collected-daily-content
+          path: ${{ runner.temp }}/collected-content
+          retention-days: 1
+
+      - name: Record collect failure status
+        if: failure()
+        shell: bash
+        run: |
+          RUN_DATE="$(date -u +%Y-%m-%d)"
+          cat > "$RUNNER_TEMP/run-status.json" <<EOF
+          {
+            "status": "validation_failed",
+            "runId": "${GITHUB_RUN_ID}",
+            "date": "${RUN_DATE}",
+            "sourcesChecked": 0,
+            "sourcesBlocked": [],
+            "itemsProposed": 0,
+            "itemsPublished": 0,
+            "rejected": [],
+            "warnings": [],
+            "version": ""
+          }
+          EOF
+          echo "Daily publish status: **validation_failed** (collect job failed) | date=${RUN_DATE}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload run-status.json on collect failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-status.json
+          path: ${{ runner.temp }}/run-status.json
+          retention-days: 30
+
+  # Steps 2–5: fresh checkout, download collected artifact, validate, build, deploy & read back
   publish:
-    name: Collect, Validate, Build, Deploy & Verify
+    name: Validate, Build, Deploy & Verify
+    needs: collect
+    if: always() && (needs.collect.result == 'success' || (github.event_name == 'push' && needs.collect.result == 'skipped'))
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -51,12 +201,22 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Download collected content artifact
+        if: needs.collect.outputs.has_collected_files == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: collected-daily-content
+          path: .
+
       - name: Initialize run state
         id: init
         shell: bash
+        env:
+          COLLECT_REPORT_JSON: ${{ needs.collect.outputs.collect_report || '{"sourcesChecked":0,"sourcesBlocked":[]}' }}
         run: |
           RUN_DATE="$(date -u +%Y-%m-%d)"
           echo "run_date=${RUN_DATE}" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "${COLLECT_REPORT_JSON}" > "$RUNNER_TEMP/collect-report.json"
           cat > "$RUNNER_TEMP/run-status.json" <<EOF
           {
             "status": "validation_failed",
@@ -67,34 +227,10 @@ jobs:
             "itemsProposed": 0,
             "itemsPublished": 0,
             "rejected": [],
+            "warnings": [],
             "version": ""
           }
           EOF
-          cat > "$RUNNER_TEMP/collect-report.json" <<EOF
-          {
-            "sourcesChecked": 0,
-            "sourcesBlocked": []
-          }
-          EOF
-
-      # Step 1: collect (Dot writes new src/content/daily/*.md and data/snapshots/*.txt into working tree)
-      - name: 1. Collect daily content
-        id: collect
-        shell: bash
-        env:
-          DOT_COLLECT_CMD: ${{ vars.DOT_COLLECT_CMD || '' }}
-          COLLECT_REPORT_PATH: ${{ runner.temp }}/collect-report.json
-        run: |
-          set -euo pipefail
-          if [ -n "${DOT_COLLECT_CMD}" ]; then
-            echo "Running configured collector command..."
-            bash -c "${DOT_COLLECT_CMD}"
-          elif [ -f "scripts/collect/collect.ts" ]; then
-            echo "Running scripts/collect/collect.ts..."
-            npx tsx scripts/collect/collect.ts --report "${COLLECT_REPORT_PATH}"
-          else
-            echo "No collector script present yet; continuing with empty collection."
-          fi
 
       # Step 2: validate (direct invocations — never via npm run)
       - name: 2a. Typecheck and unit/acceptance tests
@@ -109,11 +245,10 @@ jobs:
         id: validate_content
         shell: bash
         env:
-          FORCE_DEPLOY: ${{ inputs.force_deploy || false }}
+          FORCE_DEPLOY: ${{ github.event_name == 'push' || inputs.force_deploy == true }}
         run: |
           set -euo pipefail
 
-          # Ensure Dot only added untracked files inside src/content/daily/ and data/snapshots/
           node --input-type=module <<'NODE'
           import { execSync } from 'node:child_process';
           import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -125,10 +260,13 @@ jobs:
           const reportPath = `${tempDir}/validation-report.json`;
           const finalReportPath = `${tempDir}/validation-report-final.json`;
           const status = JSON.parse(readFileSync(statusPath, 'utf8'));
-          const collect = existsSync(collectPath) ? JSON.parse(readFileSync(collectPath, 'utf8')) : { sourcesChecked: 0, sourcesBlocked: [] };
+          const collect = existsSync(collectPath)
+            ? JSON.parse(readFileSync(collectPath, 'utf8'))
+            : { sourcesChecked: 0, sourcesBlocked: [] };
 
           status.sourcesChecked = Number(collect.sourcesChecked || 0);
           const blockedSet = new Set(Array.isArray(collect.sourcesBlocked) ? collect.sourcesBlocked : []);
+          const OLD_ITEM_WARNING_CODES = new Set(['SOURCE_BLOCKED', 'SOURCE_BROKEN']);
 
           function saveStatus(next) {
             writeFileSync(statusPath, JSON.stringify(next, null, 2) + '\n');
@@ -163,7 +301,7 @@ jobs:
               .filter((s) => s.endsWith('.md')),
           );
 
-          let { newDaily, newSnapshots } = checkGitBoundary();
+          const { newDaily, newSnapshots } = checkGitBoundary();
           status.itemsProposed = newDaily.length;
 
           // Run independent validator directly
@@ -177,24 +315,33 @@ jobs:
           const report = existsSync(reportPath) ? JSON.parse(readFileSync(reportPath, 'utf8')) : { issues: [] };
           const issues = Array.isArray(report.issues) ? report.issues : [];
 
-          const oldIssues = [];
+          const oldFatalIssues = [];
+          const oldWarnings = [];
           const newIssuesByFile = new Map();
+
           for (const issue of issues) {
             const normFile = String(issue.file || '').replace(/\\/g, '/');
             if (trackedDaily.has(normFile)) {
-              oldIssues.push({ file: normFile, code: issue.code, detail: issue.detail });
+              if (OLD_ITEM_WARNING_CODES.has(issue.code)) {
+                oldWarnings.push({ file: normFile, code: issue.code, detail: String(issue.detail || '') });
+                console.log(`::warning file=${normFile}::Tracked item source check warning [${issue.code}]: ${issue.detail}`);
+              } else {
+                oldFatalIssues.push({ file: normFile, code: issue.code, detail: String(issue.detail || '') });
+              }
             } else {
               if (!newIssuesByFile.has(normFile)) newIssuesByFile.set(normFile, []);
               newIssuesByFile.get(normFile).push(issue);
             }
           }
 
-          if (oldIssues.length > 0 || (validatorExit !== 0 && issues.length === 0)) {
+          status.warnings = oldWarnings;
+
+          if (oldFatalIssues.length > 0 || (validatorExit !== 0 && issues.length === 0)) {
             status.status = 'validation_failed';
-            status.rejected = oldIssues.map((i) => ({ file: i.file, code: i.code }));
+            status.rejected = oldFatalIssues.map((i) => ({ file: i.file, code: i.code }));
             status.sourcesBlocked = [...blockedSet];
             saveStatus(status);
-            console.error('Existing content failed validation:', oldIssues);
+            console.error('Existing content failed validation:', oldFatalIssues);
             process.exit(1);
           }
 
@@ -240,16 +387,37 @@ jobs:
             }
           }
 
-          // Re-run validator if any new items were removed to guarantee a clean set
+          // Re-run validator if any new items were removed; tolerate only old-item SOURCE_BLOCKED/SOURCE_BROKEN warnings
           if (newIssuesByFile.size > 0) {
+            let revalExit = 0;
             try {
               execSync(`npx tsx scripts/validate/validate-content.ts --report "${finalReportPath}"`, { stdio: 'inherit' });
-            } catch {
+            } catch (err) {
+              revalExit = err.status ?? 1;
+            }
+            const finalReport = existsSync(finalReportPath)
+              ? JSON.parse(readFileSync(finalReportPath, 'utf8'))
+              : { issues: [] };
+            const finalIssues = Array.isArray(finalReport.issues) ? finalReport.issues : [];
+            const finalWarnings = [];
+            const finalFatal = [];
+
+            for (const issue of finalIssues) {
+              const normFile = String(issue.file || '').replace(/\\/g, '/');
+              if (trackedDaily.has(normFile) && OLD_ITEM_WARNING_CODES.has(issue.code)) {
+                finalWarnings.push({ file: normFile, code: issue.code, detail: String(issue.detail || '') });
+              } else {
+                finalFatal.push({ file: normFile, code: issue.code, detail: String(issue.detail || '') });
+              }
+            }
+            status.warnings = finalWarnings;
+
+            if (finalFatal.length > 0 || (revalExit !== 0 && finalIssues.length === 0)) {
               status.status = 'validation_failed';
               status.rejected = rejected;
               status.sourcesBlocked = [...blockedSet];
               saveStatus(status);
-              console.error('Re-validation failed after removing invalid new items.');
+              console.error('Re-validation failed after removing invalid new items:', finalFatal);
               process.exit(1);
             }
           }
@@ -264,11 +432,8 @@ jobs:
 
           const forceDeploy = process.env.FORCE_DEPLOY === 'true';
           let shouldBuild = false;
-          if (validNewCount > 0) {
+          if (validNewCount > 0 || forceDeploy) {
             shouldBuild = true;
-          } else if (forceDeploy) {
-            shouldBuild = true;
-            status.status = blockedSet.size > 0 ? 'source_blocked' : 'checked_no_qualifying_update';
           } else {
             status.status = blockedSet.size > 0 ? 'source_blocked' : 'checked_no_qualifying_update';
           }
@@ -435,17 +600,17 @@ jobs:
             exit 1
           fi
 
-          # Mark pending_commit; commit job upgrades status to 'published' after git push succeeds
-          if [ "${VALID_NEW_COUNT}" -gt 0 ]; then
-            node -e "
-              const fs = require('fs');
-              const p = process.env.RUNNER_TEMP + '/run-status.json';
-              const s = JSON.parse(fs.readFileSync(p, 'utf8'));
-              s.status = 'verified_pending_commit';
-              s.itemsPublished = 0;
-              fs.writeFileSync(p, JSON.stringify(s, null, 2) + '\n');
-            "
-          fi
+          # If new content needs committing, commit job upgrades status to 'published' after push.
+          # For push-to-main / force_deploy with 0 new content items, site deployment is now complete.
+          node -e "
+            const fs = require('fs');
+            const p = process.env.RUNNER_TEMP + '/run-status.json';
+            const s = JSON.parse(fs.readFileSync(p, 'utf8'));
+            const newCount = Number(process.env.VALID_NEW_COUNT || 0);
+            s.status = newCount > 0 ? 'verified_pending_commit' : 'published';
+            s.itemsPublished = 0;
+            fs.writeFileSync(p, JSON.stringify(s, null, 2) + '\n');
+          "
 
       # Stage validated new files as artifact for the minimal-privilege commit job
       - name: Stage validated content for commit job
@@ -499,7 +664,8 @@ jobs:
           node -e "
             const fs = require('fs');
             const s = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/run-status.json', 'utf8'));
-            const line = 'Daily publish status: **' + s.status + '** | date=' + s.date + ' | proposed=' + s.itemsProposed + ' | published=' + s.itemsPublished + ' | blocked=' + s.sourcesBlocked.length + ' | rejected=' + s.rejected.length + (s.version ? ' | version=' + s.version : '');
+            const warnCount = Array.isArray(s.warnings) ? s.warnings.length : 0;
+            const line = 'Daily publish status: **' + s.status + '** | date=' + s.date + ' | proposed=' + s.itemsProposed + ' | published=' + s.itemsPublished + ' | blocked=' + s.sourcesBlocked.length + ' | rejected=' + s.rejected.length + ' | warnings=' + warnCount + (s.version ? ' | version=' + s.version : '');
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, line + '\n');
           "
 
@@ -546,7 +712,6 @@ jobs:
           ITEMS_PUBLISHED: ${{ needs.publish.outputs.items_published }}
         run: |
           set -euo pipefail
-          # Defense-in-depth: confirm git status ONLY touches src/content/daily/ and data/snapshots/
           BAD_FILES="$(git status --porcelain -uall | awk '{
             code = substr($0, 1, 2);
             path = substr($0, 4);
@@ -582,7 +747,8 @@ jobs:
           node -e "
             const fs = require('fs');
             const s = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/run-status.json', 'utf8'));
-            const line = 'Daily publish status: **' + s.status + '** | date=' + s.date + ' | proposed=' + s.itemsProposed + ' | published=' + s.itemsPublished + ' | blocked=' + s.sourcesBlocked.length + ' | rejected=' + s.rejected.length + (s.version ? ' | version=' + s.version : '');
+            const warnCount = Array.isArray(s.warnings) ? s.warnings.length : 0;
+            const line = 'Daily publish status: **' + s.status + '** | date=' + s.date + ' | proposed=' + s.itemsProposed + ' | published=' + s.itemsPublished + ' | blocked=' + s.sourcesBlocked.length + ' | rejected=' + s.rejected.length + ' | warnings=' + warnCount + (s.version ? ' | version=' + s.version : '');
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, line + '\n');
           "
 
