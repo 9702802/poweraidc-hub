@@ -1,0 +1,23 @@
+{
+  "name": "poweraidc-hub",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:acceptance": "vitest run tests/calc",
+    "validate": "tsx scripts/validate/validate-content.ts",
+    "validate:offline": "tsx scripts/validate/validate-content.ts --offline",
+    "check": "tsc --noEmit && vitest run && tsx scripts/validate/validate-content.ts",
+    "fingerprint": "tsx scripts/validate/fingerprint.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  },
+  "dependencies": {
+    "yaml": "^2.6.0",
+    "zod": "^3.24.0"
+  }
+}

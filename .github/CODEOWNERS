@@ -1,0 +1,10 @@
+# Protected paths: only KF (@9702802) may approve changes here.
+# Enforced only when branch protection / a ruleset on `main` has
+# "Require review from Code Owners" turned on.
+
+/tests/                 @9702802
+/scripts/validate/      @9702802
+/.github/               @9702802
+/vitest.config.ts       @9702802
+/src/content.config.ts  @9702802
+/SPEC.md                @9702802
