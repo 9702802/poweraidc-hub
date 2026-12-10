@@ -1,0 +1,34 @@
+---
+import type { InlineNode } from '../lib/markdown';
+
+interface Props {
+  nodes: InlineNode[];
+}
+
+const { nodes } = Astro.props;
+---
+
+{nodes.map((node) => {
+  if (node.type === 'strong') return <strong class="font-semibold text-slate-900 dark:text-slate-100">{node.value}</strong>;
+  if (node.type === 'em') return <em class="italic">{node.value}</em>;
+  if (node.type === 'code') {
+    return (
+      <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.85em] text-slate-800 dark:bg-slate-800 dark:text-sky-300">
+        {node.value}
+      </code>
+    );
+  }
+  if (node.type === 'link') {
+    return (
+      <a
+        href={node.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-sky-600 underline decoration-sky-400/60 underline-offset-2 hover:text-sky-500 dark:text-sky-400 dark:hover:text-sky-300"
+      >
+        {node.label}
+      </a>
+    );
+  }
+  return node.value;
+})}

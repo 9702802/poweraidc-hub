@@ -1,0 +1,80 @@
+---
+import type { BlockNode } from '../lib/markdown';
+import MarkdownInline from './MarkdownInline.astro';
+
+interface Props {
+  blocks: BlockNode[];
+}
+
+const { blocks } = Astro.props;
+---
+
+<div class="space-y-4 leading-relaxed text-slate-700 dark:text-slate-300">
+  {blocks.map((block) => {
+    if (block.type === 'heading') {
+      if (block.level === 2) {
+        return (
+          <h2 class="pt-2 text-lg font-semibold text-slate-900 dark:text-slate-100">
+            <MarkdownInline nodes={block.children} />
+          </h2>
+        );
+      }
+      if (block.level === 3) {
+        return (
+          <h3 class="pt-1 text-base font-semibold text-slate-900 dark:text-slate-100">
+            <MarkdownInline nodes={block.children} />
+          </h3>
+        );
+      }
+      return (
+        <h4 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <MarkdownInline nodes={block.children} />
+        </h4>
+      );
+    }
+    if (block.type === 'paragraph') {
+      return (
+        <p>
+          <MarkdownInline nodes={block.children} />
+        </p>
+      );
+    }
+    if (block.type === 'blockquote') {
+      return (
+        <blockquote class="border-l-2 border-sky-500 pl-4 italic text-slate-600 dark:text-slate-400">
+          <MarkdownInline nodes={block.children} />
+        </blockquote>
+      );
+    }
+    if (block.type === 'code') {
+      return (
+        <pre class="overflow-x-auto rounded-lg border border-slate-200 bg-slate-100 p-3 font-mono text-xs text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
+          <code>{block.value}</code>
+        </pre>
+      );
+    }
+    if (block.type === 'list') {
+      if (block.ordered) {
+        return (
+          <ol class="list-decimal space-y-1.5 pl-5">
+            {block.items.map((item) => (
+              <li>
+                <MarkdownInline nodes={item} />
+              </li>
+            ))}
+          </ol>
+        );
+      }
+      return (
+        <ul class="list-disc space-y-1.5 pl-5">
+          {block.items.map((item) => (
+            <li>
+              <MarkdownInline nodes={item} />
+            </li>
+          ))}
+        </ul>
+      );
+    }
+    return null;
+  })}
+</div>

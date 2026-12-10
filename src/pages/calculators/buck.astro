@@ -1,0 +1,362 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Buck 穩態計算器"
+  description="定頻 Buck 轉換器 CCM/DCM 穩態計算器：佔空比、電感電流漣波、尖峰/谷值電流，以及電容與 ESR 分項輸出電壓漣波。"
+>
+  <div class="mx-auto max-w-5xl space-y-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div class="space-y-1">
+        <p class="font-mono text-xs font-semibold text-sky-600 dark:text-sky-400">CALC-01 · DC-DC BUCK</p>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Buck 穩態計算器</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-300">
+          理想定頻同步降壓轉換器（CCM）穩態分析，輸出電壓漣波採保守線性疊加 <code class="font-mono">ΔVout = ΔIL/(8·f·C) + ΔIL·ESR</code>。
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label="預設操作點">
+        <button type="button" data-preset="spec" class="buck-preset rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-sky-400 hover:text-sky-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-sky-500">
+          SPEC 基準 (12V→5V)
+        </button>
+        <button type="button" data-preset="ibc" class="buck-preset rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-sky-400 hover:text-sky-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-sky-500">
+          48V→12V IBC
+        </button>
+        <button type="button" data-preset="pol" class="buck-preset rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-sky-400 hover:text-sky-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-sky-500">
+          12V→1.8V PoL
+        </button>
+        <button type="button" data-preset="dcm" class="buck-preset rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-amber-400 hover:text-amber-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-amber-500">
+          輕載 DCM 測試
+        </button>
+      </div>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-12">
+      <!-- Inputs -->
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-6 dark:border-slate-800 dark:bg-slate-900/70">
+        <h2 class="mb-4 text-sm font-bold tracking-wide text-slate-900 uppercase dark:text-white">輸入參數</h2>
+        <form id="buck-form" class="space-y-4" novalidate>
+          <!-- Vin -->
+          <div>
+            <label for="buck-vin" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">輸入電壓 Vin</label>
+            <div class="flex gap-2">
+              <input id="buck-vin" type="number" step="any" value="12" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm tabular-nums focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+              <select id="buck-vin-unit" aria-label="Vin 單位" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <option value="V" selected>V</option>
+                <option value="mV">mV</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Vout -->
+          <div>
+            <label for="buck-vout" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">輸出電壓 Vout（必須小於 Vin）</label>
+            <div class="flex gap-2">
+              <input id="buck-vout" type="number" step="any" value="5" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm tabular-nums focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+              <select id="buck-vout-unit" aria-label="Vout 單位" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <option value="V" selected>V</option>
+                <option value="mV">mV</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- fsw -->
+          <div>
+            <label for="buck-fsw" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">開關頻率 fsw</label>
+            <div class="flex gap-2">
+              <input id="buck-fsw" type="number" step="any" value="500" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm tabular-nums focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+              <select id="buck-fsw-unit" aria-label="fsw 單位" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <option value="Hz">Hz</option>
+                <option value="kHz" selected>kHz</option>
+                <option value="MHz">MHz</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Inductance -->
+          <div>
+            <label for="buck-l" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">電感量 L</label>
+            <div class="flex gap-2">
+              <input id="buck-l" type="number" step="any" value="10" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm tabular-nums focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+              <select id="buck-l-unit" aria-label="電感單位" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <option value="nH">nH</option>
+                <option value="uH" selected>µH</option>
+                <option value="mH">mH</option>
+                <option value="H">H</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Capacitance -->
+          <div>
+            <label for="buck-c" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">輸出電容量 C</label>
+            <div class="flex gap-2">
+              <input id="buck-c" type="number" step="any" value="44" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm tabular-nums focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+              <select id="buck-c-unit" aria-label="電容單位" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <option value="nF">nF</option>
+                <option value="uF" selected>µF</option>
+                <option value="mF">mF</option>
+                <option value="F">F</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- ESR -->
+          <div>
+            <label for="buck-esr" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">輸出電容 ESR（可為 0）</label>
+            <div class="flex gap-2">
+              <input id="buck-esr" type="number" step="any" value="10" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm tabular-nums focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+              <select id="buck-esr-unit" aria-label="ESR 單位" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <option value="mOhm" selected>mΩ</option>
+                <option value="Ohm">Ω</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Iout -->
+          <div>
+            <label for="buck-iout" class="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">負載電流 Iout（可為 0）</label>
+            <div class="flex gap-2">
+              <input id="buck-iout" type="number" step="any" value="2" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm tabular-nums focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+              <select id="buck-iout-unit" aria-label="Iout 單位" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <option value="A" selected>A</option>
+                <option value="mA">mA</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Results -->
+      <section class="space-y-4 lg:col-span-6">
+        <div id="buck-error" hidden role="alert" class="rounded-xl border border-red-300 bg-red-50 p-4 text-xs font-medium text-red-800 dark:border-red-500/40 dark:bg-red-950/60 dark:text-red-200"></div>
+
+        <div id="buck-warning" hidden role="status" class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs font-medium text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/60 dark:text-amber-200"></div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/70">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-sm font-bold tracking-wide text-slate-900 uppercase dark:text-white">計算結果</h2>
+            <span id="buck-mode-badge" class="rounded-full bg-emerald-100 px-3 py-0.5 font-mono text-xs font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
+              CCM
+            </span>
+          </div>
+
+          <dl class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+              <dt class="text-[11px] font-medium text-slate-500 dark:text-slate-400">佔空比 D</dt>
+              <dd id="out-duty" class="mt-1 font-mono text-lg font-bold text-slate-900 tabular-nums dark:text-white">—</dd>
+              <dd id="out-duty-frac" class="font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">—</dd>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+              <dt class="text-[11px] font-medium text-slate-500 dark:text-slate-400">電感電流漣波 ΔIL</dt>
+              <dd id="out-dil" class="mt-1 font-mono text-lg font-bold text-slate-900 tabular-nums dark:text-white">—</dd>
+              <dd id="out-dil-half" class="font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">—</dd>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+              <dt class="text-[11px] font-medium text-slate-500 dark:text-slate-400">電感尖峰電流 IL,peak</dt>
+              <dd id="out-il-peak" class="mt-1 font-mono text-lg font-bold text-slate-900 tabular-nums dark:text-white">—</dd>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+              <dt class="text-[11px] font-medium text-slate-500 dark:text-slate-400">電感谷值電流 IL,valley</dt>
+              <dd id="out-il-valley" class="mt-1 font-mono text-lg font-bold text-slate-900 tabular-nums dark:text-white">—</dd>
+            </div>
+          </dl>
+
+          <!-- Output Voltage Ripple Breakdown (SPEC §3.7) -->
+          <div class="mt-5 rounded-xl border border-sky-200 bg-sky-50/70 p-4 dark:border-sky-500/30 dark:bg-sky-950/30">
+            <div class="mb-2 flex items-center justify-between">
+              <h3 class="text-xs font-bold text-sky-900 dark:text-sky-200">輸出電壓漣波分項（保守線性相加）</h3>
+              <span class="font-mono text-[11px] text-sky-700 dark:text-sky-300">ΔVout = ΔVcap + ΔVesr</span>
+            </div>
+            <dl class="space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <dt class="text-slate-600 dark:text-slate-300">電容充放電項 ΔVout,cap = ΔIL / (8·fsw·C)</dt>
+                <dd id="out-dv-cap" class="font-mono font-semibold text-slate-900 tabular-nums dark:text-white">—</dd>
+              </div>
+              <div class="flex items-center justify-between">
+                <dt class="text-slate-600 dark:text-slate-300">ESR 壓降項 ΔVout,ESR = ΔIL · ESR</dt>
+                <dd id="out-dv-esr" class="font-mono font-semibold text-slate-900 tabular-nums dark:text-white">—</dd>
+              </div>
+              <div class="flex items-center justify-between border-t border-sky-200 pt-2 dark:border-sky-500/30">
+                <dt class="font-bold text-slate-900 dark:text-white">總輸出電壓漣波 ΔVout</dt>
+                <dd id="out-dv-total" class="font-mono text-base font-bold text-sky-700 tabular-nums dark:text-sky-300">—</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-400">
+          <p class="font-semibold text-slate-700 dark:text-slate-300">公式與假設</p>
+          <ul class="mt-1.5 list-disc space-y-1 pl-4 font-mono text-[11px]">
+            <li>D = Vout / Vin</li>
+            <li>ΔIL = (Vin − Vout) · D / (L · fsw)</li>
+            <li>CCM 條件：Iout ≥ ΔIL / 2（嚴格小於則進入 DCM）</li>
+            <li>ΔVout = ΔIL / (8 · fsw · C) + ΔIL · ESR</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    import { buckSteadyState } from '../../lib/calc/buck';
+    import {
+      fromVolts,
+      toAmps,
+      toFarads,
+      toHenries,
+      toHertz,
+      toOhms,
+      toVolts,
+      type CapacitanceUnit,
+      type CurrentUnit,
+      type FreqUnit,
+      type InductanceUnit,
+      type ResistanceUnit,
+      type VoltageUnit,
+    } from '../../lib/units';
+    import { formatNumber, parseStrictNumber } from '../../lib/format';
+
+    const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+    const vinInput = el<HTMLInputElement>('buck-vin');
+    const vinUnit = el<HTMLSelectElement>('buck-vin-unit');
+    const voutInput = el<HTMLInputElement>('buck-vout');
+    const voutUnit = el<HTMLSelectElement>('buck-vout-unit');
+    const fswInput = el<HTMLInputElement>('buck-fsw');
+    const fswUnit = el<HTMLSelectElement>('buck-fsw-unit');
+    const lInput = el<HTMLInputElement>('buck-l');
+    const lUnit = el<HTMLSelectElement>('buck-l-unit');
+    const cInput = el<HTMLInputElement>('buck-c');
+    const cUnit = el<HTMLSelectElement>('buck-c-unit');
+    const esrInput = el<HTMLInputElement>('buck-esr');
+    const esrUnit = el<HTMLSelectElement>('buck-esr-unit');
+    const ioutInput = el<HTMLInputElement>('buck-iout');
+    const ioutUnit = el<HTMLSelectElement>('buck-iout-unit');
+
+    const errorEl = el<HTMLDivElement>('buck-error');
+    const warningEl = el<HTMLDivElement>('buck-warning');
+    const modeBadge = el<HTMLSpanElement>('buck-mode-badge');
+
+    const outDuty = el<HTMLElement>('out-duty');
+    const outDutyFrac = el<HTMLElement>('out-duty-frac');
+    const outDil = el<HTMLElement>('out-dil');
+    const outDilHalf = el<HTMLElement>('out-dil-half');
+    const outIlPeak = el<HTMLElement>('out-il-peak');
+    const outIlValley = el<HTMLElement>('out-il-valley');
+    const outDvCap = el<HTMLElement>('out-dv-cap');
+    const outDvEsr = el<HTMLElement>('out-dv-esr');
+    const outDvTotal = el<HTMLElement>('out-dv-total');
+
+    function formatRipple(volts: number): string {
+      const mv = fromVolts(volts, 'mV');
+      if (Math.abs(mv) >= 1000) {
+        return `${formatNumber(volts, 4)} V (${formatNumber(mv, 2)} mV)`;
+      }
+      return `${formatNumber(mv, 3)} mV`;
+    }
+
+    function clearOutputs() {
+      outDuty.textContent = '—';
+      outDutyFrac.textContent = '—';
+      outDil.textContent = '—';
+      outDilHalf.textContent = '—';
+      outIlPeak.textContent = '—';
+      outIlValley.textContent = '—';
+      outDvCap.textContent = '—';
+      outDvEsr.textContent = '—';
+      outDvTotal.textContent = '—';
+      modeBadge.textContent = 'ERR';
+      modeBadge.className = 'rounded-full bg-red-100 px-3 py-0.5 font-mono text-xs font-bold text-red-800 dark:bg-red-500/20 dark:text-red-300';
+    }
+
+    function compute() {
+      errorEl.hidden = true;
+      warningEl.hidden = true;
+
+      const vinVal = parseStrictNumber(vinInput.value);
+      const voutVal = parseStrictNumber(voutInput.value);
+      const fswVal = parseStrictNumber(fswInput.value);
+      const lVal = parseStrictNumber(lInput.value);
+      const cVal = parseStrictNumber(cInput.value);
+      const esrVal = esrInput.value.trim() === '' ? 0 : parseStrictNumber(esrInput.value);
+      const ioutVal = parseStrictNumber(ioutInput.value);
+
+      try {
+        const result = buckSteadyState({
+          vin: toVolts(vinVal, vinUnit.value as VoltageUnit),
+          vout: toVolts(voutVal, voutUnit.value as VoltageUnit),
+          fsw: toHertz(fswVal, fswUnit.value as FreqUnit),
+          inductance: toHenries(lVal, lUnit.value as InductanceUnit),
+          capacitance: toFarads(cVal, cUnit.value as CapacitanceUnit),
+          esr: toOhms(esrVal, esrUnit.value as ResistanceUnit),
+          iout: toAmps(ioutVal, ioutUnit.value as CurrentUnit),
+        });
+
+        outDuty.textContent = `${formatNumber(result.duty * 100, 2)} %`;
+        outDutyFrac.textContent = `D = ${formatNumber(result.duty, 4)}`;
+        outDil.textContent = `${formatNumber(result.deltaIL, 4)} A`;
+        outDilHalf.textContent = `CCM 邊界 ΔIL/2 = ${formatNumber(result.deltaIL / 2, 4)} A`;
+        outIlPeak.textContent = `${formatNumber(result.ilPeak, 4)} A`;
+        outIlValley.textContent = `${formatNumber(result.ilValley, 4)} A`;
+        outDvCap.textContent = formatRipple(result.deltaVoutCap);
+        outDvEsr.textContent = formatRipple(result.deltaVoutEsr);
+        outDvTotal.textContent = formatRipple(result.deltaVout);
+
+        modeBadge.textContent = result.mode;
+        if (result.mode === 'CCM') {
+          modeBadge.className = 'rounded-full bg-emerald-100 px-3 py-0.5 font-mono text-xs font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300';
+        } else {
+          modeBadge.className = 'rounded-full bg-amber-100 px-3 py-0.5 font-mono text-xs font-bold text-amber-900 dark:bg-amber-500/20 dark:text-amber-300';
+        }
+
+        if (result.warnings.includes('DCM_CCM_FORMULAS_INVALID')) {
+          warningEl.textContent = '警告：Iout < ΔIL/2，進入 DCM，CCM 公式不適用';
+          warningEl.hidden = false;
+        }
+      } catch (err) {
+        clearOutputs();
+        const message = err instanceof RangeError ? err.message : '輸入數值無效，請檢查各欄位。';
+        errorEl.textContent = `輸入錯誤：${message}`;
+        errorEl.hidden = false;
+      }
+    }
+
+    const presets: Record<string, { vin: string; vout: string; fsw: string; fswU: FreqUnit; l: string; lU: InductanceUnit; c: string; cU: CapacitanceUnit; esr: string; esrU: ResistanceUnit; iout: string }> = {
+      spec: { vin: '12', vout: '5', fsw: '500', fswU: 'kHz', l: '10', lU: 'uH', c: '44', cU: 'uF', esr: '10', esrU: 'mOhm', iout: '2' },
+      ibc: { vin: '48', vout: '12', fsw: '400', fswU: 'kHz', l: '4.7', lU: 'uH', c: '220', cU: 'uF', esr: '5', esrU: 'mOhm', iout: '40' },
+      pol: { vin: '12', vout: '1.8', fsw: '1', fswU: 'MHz', l: '0.47', lU: 'uH', c: '100', cU: 'uF', esr: '2', esrU: 'mOhm', iout: '25' },
+      dcm: { vin: '12', vout: '5', fsw: '500', fswU: 'kHz', l: '10', lU: 'uH', c: '44', cU: 'uF', esr: '10', esrU: 'mOhm', iout: '0.2' },
+    };
+
+    for (const btn of document.querySelectorAll<HTMLButtonElement>('.buck-preset')) {
+      btn.addEventListener('click', () => {
+        const p = presets[btn.dataset.preset ?? 'spec'];
+        if (!p) return;
+        vinInput.value = p.vin;
+        vinUnit.value = 'V';
+        voutInput.value = p.vout;
+        voutUnit.value = 'V';
+        fswInput.value = p.fsw;
+        fswUnit.value = p.fswU;
+        lInput.value = p.l;
+        lUnit.value = p.lU;
+        cInput.value = p.c;
+        cUnit.value = p.cU;
+        esrInput.value = p.esr;
+        esrUnit.value = p.esrU;
+        ioutInput.value = p.iout;
+        ioutUnit.value = 'A';
+        compute();
+      });
+    }
+
+    const form = el<HTMLFormElement>('buck-form');
+    form.addEventListener('input', compute);
+    form.addEventListener('change', compute);
+    compute();
+  </script>
+</BaseLayout>
