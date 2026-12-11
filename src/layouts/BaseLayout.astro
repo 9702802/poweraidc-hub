@@ -55,7 +55,7 @@ const navItems = [
           var saved = localStorage.getItem(key);
           var isDark =
             saved === 'dark' ||
-            (saved !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            (saved !== 'light' && (location.pathname === '/' || window.matchMedia('(prefers-color-scheme: dark)').matches));
           document.documentElement.classList.toggle('dark', isDark);
         } catch (_) {}
       })();

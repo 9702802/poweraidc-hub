@@ -1,0 +1,32 @@
+---
+import points from '../data/pmp23591.json';
+const peak = points.reduce((best,p) => p[1] > best[1] ? p : best);
+const x = (a:number) => 36 + a * 5.6;
+const y = (eta:number) => 96 - (eta-80)*4.5;
+---
+<section class="hero">
+  <div>
+    <h1><em>電力電子</em>與<br/>AI 資料中心工程快訊</h1>
+    <p>機架供電、電源轉換與 IC 原廠參考設計</p>
+    <div class="actions"><a href="#briefings-heading">瀏覽工程快訊 ↓</a><a href="#calc-grid-heading">工程計算器 →</a></div>
+  </div>
+  <figure>
+    <figcaption>AI 資料中心供電鏈路示意</figcaption>
+    <ol>{[['800 V','HVDC'],['48 V','Shelf'],['12 V','IBC'],['1 V','GPU Core']].map(([v,label])=><li><b>{v}</b><small>{label}</small></li>)}</ol>
+    <div class="measurement">
+      <div><small>TI PMP23591 · 48 V → 12 V</small><strong>{peak[1].toFixed(2)}%</strong><small>實測最高點 · {peak[0]} A</small></div>
+      <svg viewBox="0 0 340 125" role="img" aria-label="48 V 輸入時，轉換效率隨輸出電流變化">
+        {[80,88,96].map(t=><g><line x1="36" x2="318" y1={y(t)} y2={y(t)}/><text x="2" y={y(t)+4}>{t}%</text></g>)}
+        <polyline points={points.map(([a,e])=>x(a)+','+y(e)).join(' ')}/>
+        {[0,25,50].map(a=><text text-anchor="middle" x={x(a)} y="118">{a} A</text>)}
+      </svg>
+    </div>
+    <a href="https://www.ti.com/lit/pdf/tidt447#page=4">TI 原廠測試報告 · 表 2-2 ↗</a>
+  </figure>
+</section>
+<style>
+.hero{background:radial-gradient(ellipse at top right,#0d313c,transparent 56%),#08131e;color:#eef7ff;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:2rem;border:1px solid #24414d;border-radius:18px;padding:clamp(1rem,3.5vw,3rem);margin-bottom:2.5rem}
+h1{font-size:clamp(2rem,3.5vw,3.4rem);line-height:1.18;font-weight:800;letter-spacing:-.04em}em{color:#ffda48;font-style:normal}p{color:#b5c9d5;margin:1rem 0 1.7rem}.actions{display:flex;flex-wrap:wrap;gap:10px}.actions a{padding:.7rem 1rem;border:1px solid #5adde5;border-radius:7px;color:#73edf5;font-weight:700}.actions a:first-child{color:#101920;background:#ffda48;border-color:#ffda48}
+figure{min-width:0;padding:1rem;border-radius:12px;border:1px solid #36616f;background:#101f2c}figcaption{font-weight:700}ol{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:1rem 0}li{border:1px solid #44818a;border-radius:5px;text-align:center;padding:8px 0;position:relative}li+li:before{content:'›';color:#ffda48;position:absolute;left:-10px;top:22%}b{color:#8aeef1}small{display:block;font-size:.73rem;color:#c8d6df}.measurement{display:grid;grid-template-columns:1fr 1.55fr;align-items:center;border-top:1px solid #304451;padding-top:.7rem}strong{display:block;color:#ffda48;font-size:1.9rem;font-variant-numeric:tabular-nums}svg{width:100%}line{stroke:#40525e}text{fill:#d8e8ee;font-size:13px}polyline{fill:none;stroke:#ffda48;stroke-width:3}figure a{font-size:.76rem;color:#72dee5;text-decoration:underline}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:1.4rem}.measurement{grid-template-columns:1fr}figure{padding:.75rem}}
+</style>
