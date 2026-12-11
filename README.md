@@ -1,6 +1,8 @@
 # poweraidc-hub
 
-PowerAIDC Hub — power electronics × AI data center engineering hub.
+PE.LAB (Power Electronics Lab) — power electronics × AI data center engineering hub.
+
+> Site name is **PE.LAB** (renamed from PowerAIDC Hub on 2026-12-11). The repo, Cloudflare Pages project and domain keep the `poweraidc-hub` name. Brand assets live in `public/brand/`.
 
 規格見 [SPEC.md](SPEC.md)。
 

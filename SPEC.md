@@ -1,4 +1,4 @@
-# PowerAIDC Hub — 建置與營運規格（SPEC）
+# PE.LAB（原 PowerAIDC Hub）— 建置與營運規格（SPEC）
 
 本文件是 **Google Antigravity（網站建置）** 與 **Dot（每日內容更新）** 必須遵守的規格。
 Claude 負責審查，KF（@9702802）是受保護路徑的唯一核准者。本文件受 CODEOWNERS 保護。
