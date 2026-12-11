@@ -1,0 +1,10 @@
+---
+const {href} = Astro.props;
+---
+<svg viewBox="0 0 220 66" width="220" height="66" aria-hidden="true">
+{href.endsWith('buck') ? <g><path d="M5 38h15l17-10m0 10h8q4-18 9 0q4-18 9 0q4-18 9 0h22m-10 0v9m-6 0h12m-12 4h12"/><path class="trace" d="m108 49 14-30 14 30 14-30 14 30 14-30 14 30"/></g> :
+href.endsWith('ipc2221') ? <g><path d="m28 40 24-19h139l-23 19zm0 0v10h140l23-19V21m-23 19v10"/><path class="trace" d="m73 33 13-10h58l-13 10z"/></g> :
+href.endsWith('efficiency') ? <g><path d="M22 10v43h169"/><path class="trace" d="M29 48q29-44 89-30t64 8"/></g> :
+<g><path d="M15 51h185"/><path class="trace" d="M19 43h19V19h34v24h33V19h34v24h34V19h20"/></g>}
+</svg>
+<style>svg{width:100%;background:#0b1b25;border-radius:6px}path{fill:none;stroke:#69e4e9;stroke-width:2}.trace{stroke:#ffda48}</style>

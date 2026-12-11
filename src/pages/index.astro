@@ -1,10 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadDailyItems, TOPIC_LIST, TOPIC_MAP } from '../lib/daily';
-import { getVersionPayload } from '../lib/build-info';
+import PowerHero from '../components/PowerHero.astro';
+import ToolArt from '../components/ToolArt.astro';
+import weekly from '../data/weekly.json';
+type Focus = {title:string; metric?:string; source:string; start:string; end:string};
+const today = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date());
+const focus = (weekly as Focus[]).filter(f => f.start <= today && today <= f.end && /^https:\/\//.test(f.source));
 
 const items = loadDailyItems();
-const versionInfo = getVersionPayload();
+
 
 const topicCounts = new Map<string, number>();
 for (const entry of items) {
@@ -33,56 +38,23 @@ const calculators = [
     subtitle: 'η ⇄ Pin / Pout / Ploss',
     desc: '支援效率反推輸入功率與熱損耗，或由實測 Pin / Pout 計算轉換效率，支援 mW / W / kW / MW 多級切換。',
   },
+  { href:'/calculators/gate-drive', badge:'MOSFET', title:'閘極驅動功耗', subtitle:'Qg × ΔVGS × fs', desc:'依閘極電荷與切換頻率估算驅動電源負擔。' },
 ];
 ---
 
 <BaseLayout title="首頁快訊與工程工具">
-  <section class="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/70">
-    <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-      <div class="max-w-3xl space-y-2">
-        <div class="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-0.5 text-xs font-medium text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300">
-          <span>Power Electronics × AI Data Center</span>
-          <span aria-hidden="true">·</span>
-          <span class="font-mono tabular-nums">{items.length} 則已驗證快訊</span>
-        </div>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-          電力電子與 AI 資料中心工程快訊
-        </h1>
-        <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-          每日自動彙整並以來源快照驗證數值的關鍵規格異動、寬能隙元件與機架供電架構快訊，搭配通過驗收測試的工程計算工具。
-        </p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2 text-xs">
-        <a
-          href="/calculators"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
-        >
-          <span>開啟工程計算器</span>
-          <span aria-hidden="true">→</span>
-        </a>
-        <a
-          href="/rss.xml"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-        >
-          <span>訂閱 RSS</span>
-        </a>
-        <a
-          href="/version.json"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 font-mono text-slate-500 transition-colors hover:border-slate-300 hover:text-slate-800 dark:border-slate-800 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-200"
-          title={`Build version: ${versionInfo.version}`}
-        >
-          <span>version.json</span>
-        </a>
-      </div>
-    </div>
-  </section>
+  <PowerHero />
+  {focus.length > 0 && <section class="mb-10">
+    <h2 class="mb-4 text-xl font-bold">本週焦點趨勢</h2>
+    <div class="grid gap-4 sm:grid-cols-3">{focus.map(f => <a class="rounded-xl border border-cyan-700 p-5" href={f.source}><strong class="block text-2xl text-cyan-700 dark:text-cyan-300">{f.metric}</strong>{f.title} ↗</a>)}</div>
+  </section>}
 
   <!-- Daily Briefing Table Section -->
   <section aria-labelledby="briefings-heading" class="mb-10 space-y-4">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h2 id="briefings-heading" class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-          每日快訊表
+          每日工程快訊
         </h2>
         <p class="text-xs text-slate-500 dark:text-slate-400">
           每則條目皆經 schema、來源可存取性、快照 SHA-256 與數字溯源驗證。
@@ -235,7 +207,7 @@ const calculators = [
           電力電子工程計算器
         </h2>
         <p class="text-xs text-slate-500 dark:text-slate-400">
-          所有計算邏輯集中於 <code class="font-mono">src/lib/</code> 並通過自動化驗收測試。
+          電源轉換、PCB 與驅動功耗試算。
         </p>
       </div>
       <a href="/calculators" class="text-xs font-medium text-sky-600 hover:text-sky-500 dark:text-sky-400">
@@ -243,7 +215,7 @@ const calculators = [
       </a>
     </div>
 
-    <div class="grid gap-4 md:grid-cols-3">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {calculators.map((calc) => (
         <a
           href={calc.href}
@@ -261,7 +233,7 @@ const calculators = [
             <h3 class="text-base font-bold text-slate-900 group-hover:text-sky-600 dark:text-white dark:group-hover:text-sky-400">
               {calc.title}
             </h3>
-            <p class="font-mono text-xs text-slate-500 dark:text-slate-400">{calc.subtitle}</p>
+            <ToolArt href={calc.href} /><p class="font-mono text-xs text-slate-500 dark:text-slate-400">{calc.subtitle}</p>
             <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">{calc.desc}</p>
           </div>
         </a>
@@ -269,6 +241,10 @@ const calculators = [
     </div>
   </section>
 
+  <style>
+  h2{scroll-margin-top:9rem}
+  @media(max-width:640px){table,tbody,tr,td{display:block}thead{display:none}td{white-space:normal;min-width:0;padding:.4rem .8rem}tr{padding:.75rem 0}tr[hidden]{display:none}}
+  </style>
   <script>
     const searchInput = document.getElementById('briefing-search') as HTMLInputElement | null;
     const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.topic-pill'));
