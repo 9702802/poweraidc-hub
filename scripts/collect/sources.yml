@@ -1,0 +1,27 @@
+# Dot's source allowlist. Only OFFICIAL publishers (vendor press rooms, standards bodies).
+# Media rewrites are never cited. An article is only used if its final URL is on allowHosts.
+# A source that blocks bots (401/403/429/bot wall) or times out is skipped and listed in
+# run-status.json → sourcesBlocked. It never fails the run.
+#
+# To add a source: add an entry with an RSS/Atom `feed` and the publisher's `allowHosts`.
+
+maxItemsPerRun: 3   # hard cap of new items per day (max 10)
+lookbackDays: 7     # ignore feed entries older than this
+
+sources:
+  - id: infineon
+    name: Infineon Technologies press releases
+    # Infineon's official press feed (delivered by its agency MEXPERTS); links point to infineon.com.
+    feed: https://www.presseagentur.com/infineon/feed.php?lang=en
+    allowHosts: [infineon.com]
+
+  - id: navitas
+    name: Navitas Semiconductor news releases
+    feed: https://navitassemi.gcs-web.com/rss/news-releases.xml
+    allowHosts: [navitassemi.gcs-web.com, ir.navitassemi.com, navitassemi.com]
+
+  - id: ercot
+    name: ERCOT
+    allowHosts: [ercot.com]
+    enabled: false
+    note: ercot.com returns 403 to bots and has no official mirror (2026-12-11); no snapshot possible
