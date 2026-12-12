@@ -62,6 +62,14 @@ jobs:
         env:
           DOT_COLLECT_CMD: ${{ vars.DOT_COLLECT_CMD || '' }}
           COLLECT_REPORT_PATH: ${{ runner.temp }}/collect-report.json
+          # Dot autonomous collector (scripts/collect/). Off unless the repo variable DOT_MODE is
+          # set to dry-run or publish. The model key lives only in this read-only job, never next
+          # to the Cloudflare secrets; everything Dot writes is re-validated in the publish job.
+          DOT_MODE: ${{ vars.DOT_MODE || 'off' }}
+          DOT_MODEL: ${{ vars.DOT_MODEL || '' }}
+          DOT_API_BASE: ${{ vars.DOT_API_BASE || '' }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DOT_DRYRUN_DIR: ${{ runner.temp }}/dot-dry-run
         run: |
           set -euo pipefail
           cat > "${COLLECT_REPORT_PATH}" <<'EOF'
@@ -79,6 +87,36 @@ jobs:
           else
             echo "No collector script present yet; continuing with empty collection."
           fi
+
+      - name: Summarize Dot collect report
+        if: always()
+        shell: bash
+        env:
+          COLLECT_REPORT_PATH: ${{ runner.temp }}/collect-report.json
+        run: |
+          [ -f "${COLLECT_REPORT_PATH}" ] || exit 0
+          node -e "
+            const fs = require('fs');
+            const r = JSON.parse(fs.readFileSync(process.env.COLLECT_REPORT_PATH, 'utf8'));
+            const out = ['### Dot collect (' + (r.mode || 'n/a') + ')', '',
+              'checked=' + (r.sourcesChecked || 0) + ' | blocked=' + (r.sourcesBlocked || []).length + ' | proposed=' + (r.proposed || []).length, ''];
+            for (const p of r.proposed || []) out.push('- ✅ proposed: ' + p.sourceUrl);
+            for (const u of r.sourcesBlocked || []) out.push('- ⛔ blocked (skipped): ' + u);
+            for (const b of r.sourcesBroken || []) out.push('- ⚠️ broken: ' + b.url + ' (' + b.detail + ')');
+            for (const k of r.skipped || []) out.push('- ⏭️ skipped: ' + k.url + ' — ' + k.reason);
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.join('\n') + '\n');
+          "
+
+      - name: Upload Dot dry-run preview
+        if: always() && vars.DOT_MODE == 'dry-run'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dot-dry-run-preview
+          path: |
+            ${{ runner.temp }}/dot-dry-run
+            ${{ runner.temp }}/collect-report.json
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Stage only new daily content and snapshots
         id: stage
