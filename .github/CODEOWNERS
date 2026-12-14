@@ -4,6 +4,7 @@
 
 /tests/                 @9702802
 /scripts/validate/      @9702802
+/scripts/collect/       @9702802
 /.github/               @9702802
 /vitest.config.ts       @9702802
 /src/content.config.ts  @9702802
