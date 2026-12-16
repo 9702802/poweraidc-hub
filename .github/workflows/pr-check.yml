@@ -1,0 +1,76 @@
+name: PR Check
+
+# Runs on every PR to main. Make the `pr-check` job a required status check.
+# PRs opened by anyone other than the repo owner (e.g. Dot's bot account) may
+# only ADD files under src/content/daily/ and data/snapshots/.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: List files changed by this PR
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: git diff --name-status --no-renames "$BASE_SHA" HEAD | tee "$RUNNER_TEMP/changed.txt"
+
+      - name: Content boundary (non-owner PRs may only add content files)
+        if: github.event.pull_request.user.login != github.repository_owner
+        run: |
+          set -euo pipefail
+          bad=0
+          while IFS=$'\t' read -r status path; do
+            [ -z "$status" ] && continue
+            if [ "$status" != "A" ]; then
+              echo "::error::Only new files are allowed (got $status): $path"; bad=1; continue
+            fi
+            if ! printf '%s' "$path" | grep -Eq '^(src/content/daily/[^/]+\.md|data/snapshots/[0-9a-f]{64}\.txt)$'; then
+              echo "::error::File outside the content allowlist: $path"; bad=1
+            fi
+          done < "$RUNNER_TEMP/changed.txt"
+          exit $bad
+
+      - name: Type check and tests
+        run: |
+          npx tsc --noEmit
+          npx vitest run
+
+      - name: "Validate all content (offline: schema, numbers, fingerprint, dedupe)"
+        run: npx tsx scripts/validate/validate-content.ts --offline
+
+      - name: Check source URLs of the NEW items in this PR (online)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/new-items"
+          n=0
+          while IFS=$'\t' read -r status path; do
+            if [ "$status" = "A" ] && printf '%s' "$path" | grep -Eq '^src/content/daily/[^/]+\.md$'; then
+              cp "$path" "$RUNNER_TEMP/new-items/"; n=$((n+1))
+            fi
+          done < "$RUNNER_TEMP/changed.txt"
+          if [ "$n" -eq 0 ]; then echo "No new items."; exit 0; fi
+          npx tsx scripts/validate/validate-content.ts --dir "$RUNNER_TEMP/new-items" --report "$RUNNER_TEMP/new-items-report.json"
+
+      - name: Build
+        run: npx astro build

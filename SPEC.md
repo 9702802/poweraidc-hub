@@ -10,11 +10,13 @@ Claude 負責審查，KF（@9702802）是受保護路徑的唯一核准者。本
 | 角色 | 可以改 | 不可以改 |
 |---|---|---|
 | Antigravity | `src/`（除 `src/content/daily/`、`src/content.config.ts`）、`public/`、`astro.config.*`、`package.json`、`tailwind` 設定 | `tests/`、`scripts/validate/`、`.github/`、`vitest.config.ts`、`SPEC.md` |
-| Dot | 只有 `src/content/daily/*.md` 與 `data/snapshots/*.txt`（新增，不修改舊檔） | 其他所有檔案 |
+| Dot | 只有 `src/content/daily/*.md` 與 `data/snapshots/*.txt`（新增，不修改舊檔），透過 `content/*` 分支的 PR 交稿，詳見 [DOT.md](DOT.md) | 其他所有檔案；不可合併 PR |
 | Claude | 審查 PR、提出修正 | 不核准受保護路徑 |
 | KF | 全部；受保護路徑的唯一核准者 | — |
 
-受保護路徑（`.github/CODEOWNERS`）：`tests/`、`scripts/validate/`、`.github/`、`vitest.config.ts`、`src/content.config.ts`、`SPEC.md`。
+受保護路徑（`.github/CODEOWNERS`）：`tests/`、`scripts/validate/`、`.github/`、`vitest.config.ts`、`src/content.config.ts`、`SPEC.md`、`DOT.md`、`docs/dot/`。
+
+> 2026-12 起：Dot 在 GitHub 外部執行（不在 Actions 內呼叫付費 API），以 PR 交稿；`daily.yml` 的 collect job 保留給未來使用，目前不會產生內容。內容 PR 合併到 `main` 後，push 觸發 `daily.yml` 部署。
 Antigravity 若需要新增 workflow 或修改上述路徑，必須開獨立 PR，由 KF 核准。
 
 Dot 與 Antigravity 必須用 **各自的身分**（GitHub App、bot 帳號或 Actions 的 `GITHUB_TOKEN`），不可使用 KF 的個人 token，否則 CODEOWNERS 審核沒有意義。
