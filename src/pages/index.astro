@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadDailyItems, TOPIC_LIST, TOPIC_MAP } from '../lib/daily';
-import PowerHero from '../components/PowerHero.astro';
+import PelabV2 from '../components/PelabV2.astro';
 import ToolArt from '../components/ToolArt.astro';
 import weekly from '../data/weekly.json';
 type Focus = {title:string; metric?:string; source:string; start:string; end:string};
@@ -43,7 +43,7 @@ const calculators = [
 ---
 
 <BaseLayout title="首頁快訊與工程工具">
-  <PowerHero />
+  <PelabV2 />
   {focus.length > 0 && <section class="mb-10">
     <h2 class="mb-4 text-xl font-bold">本週焦點趨勢</h2>
     <div class="grid gap-4 sm:grid-cols-3">{focus.map(f => <a class="rounded-xl border border-cyan-700 p-5" href={f.source}><strong class="block text-2xl text-cyan-700 dark:text-cyan-300">{f.metric}</strong>{f.title} ↗</a>)}</div>

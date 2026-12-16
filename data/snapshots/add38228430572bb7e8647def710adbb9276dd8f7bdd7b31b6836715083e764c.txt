@@ -1,0 +1,6 @@
+來源：TeraWulf Form 8-K，Exhibit 99.2（2026-12-14，美國文件日期；附件未標示發布時刻）
+URL: https://investors.terawulf.com/sec-filings/all-sec-filings/content/0001628280-26-078720/tectonic-exx992riskfactors.htm
+擷取：2026-12-15T00:10:40Z，HTTP 200；原始 HTML SHA-256: fe98c09b7ef924a961ea752f3500c2cce891b95ce8862e9cc9c222e06dfd8bec
+定位：Equipment performance；Emergency generators。
+中文轉述：Justified Data Campus 設計納入晶片直冷和後門熱交換，機櫃平均密度超過 50 kW、峰值達 200 kW 或更高。公司同一附件指出，設備與系統可能未達設計表現。市電中斷時，CB-1/CB-2 的備用發電範圍包含網路機房、機械冷卻、消防；CB-3 僅列網路機房。
+此檔是證據摘要，不是原始 HTML。容量是設計值，不是實測或已投運結果。
