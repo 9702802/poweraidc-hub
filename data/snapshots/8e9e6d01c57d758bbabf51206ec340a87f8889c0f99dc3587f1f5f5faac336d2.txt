@@ -1,0 +1,7 @@
+來源：X-FAB／Navitas 聯合公告（下列為中文摘記，不是原文全文）。
+URL：https://www.xfab.com/news/details/article/navitas-and-x-fab-announce-long-term-strategic-partnership-to-boost-us-domestic-sic-manufacturing
+公布：2026-12-15 05:30 CET（同一時刻為 2026-12-14 20:30 PST）。
+擷取：2026-12-16T00:17:57Z；最終 HTTP 200。
+在既有德州 Lubbock 廠擴充 GeneSiC 生產；Navitas 擬共同投入最高 1 億美元，另有 X-FAB 自身投資。計畫到 2030 年擴充產能；完成後 X-FAB 整體 SiC 目標為每月 14,000 片投片，不是 Navitas 獨享或合格晶圓／合格裸晶出貨數。
+交叉核對：Navitas Form 8-K Item 1.01 說明 2026-12-11 已簽有約束力的長期框架，涵蓋 Lubbock 廠的 6 吋 SiC 生產晶圓等項目。
+https://www.sec.gov/Archives/edgar/data/1821769/000110465926137088/tm2631838d1_8k.htm
