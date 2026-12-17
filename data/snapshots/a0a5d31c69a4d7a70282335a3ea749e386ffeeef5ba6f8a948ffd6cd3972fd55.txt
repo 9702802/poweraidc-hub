@@ -1,0 +1,88 @@
+Login
+Register
+Close
+{
+"default" : {
+"title" : "Login or register",
+"description" : "Please log in with an existing account or create a new one."
+},
+"bookmark" : {
+"title" : "Save your favorite pages in one place!",
+"description" : "Log in or create a myInfineon account to bookmark this page and access it anytime from your dashboard. "
+},
+"gated_document" : {
+"title" : "Unlock unlimited access to valuable documents!",
+"description" : "Log in or sign up to download this document and enjoy unlimited access to valuable resources."
+},
+"gated_video" : {
+"title" : "Access exclusive videos!",
+"description" : "Log in or create a myInfineon account to watch this video and explore more video content and downloads. Don’t miss out—register now!"
+},
+"event_registration" : {
+"title" : "Register for the event today!",
+"description" : "To register for this event, you’ll need a myInfineon account. Log in or sign up to secure your spot and access event materials and updates. "
+},
+"board_registration" : {
+"title" : "Easily register your board!",
+"description" : "To register this board, you'll need a myInfineon account. Log in or create a myInfineon account and access tailored content related to your product. "
+},
+"block_diagram" : {
+"title" : "Save your block diagram!",
+"description" : "Log in or sign up for a myInfineon account to save this block diagram. Your saved diagrams will be stored in your personalized dashboard for easy access and sharing. "
+},
+"contact_sales" : {
+"title" : "Get personalized sales support!",
+"description" : "Log in or create a myInfineon account to connect with your dedicated sales expert."
+},
+"subscribe_to_newsletter" : {
+"title" : "Stay updated!",
+"description" : "Log in or or create a myInfineon account to receive the latest product updates and insights."
+},
+"add_to_cart" : {
+"title" : "Access your shopping cart!",
+"description" : "Log in or create a myInfineon account to manage your cart and simplify your checkout process."
+},
+"request_sample" : {
+"title" : "Request free-of-charge samples!",
+"description" : "Corporate or university account required to request free-of-charge samples. Log in or create an account with corporate email address to request samples."
+}
+}
+Facebook
+LinkedIn
+Email
+Copy link
+Share in WeChat
+Scan the QR code with your WeChat App to share this page.
+Infineon launches EiceDRIVER™ gate drivers with integrated DESAT protection for industrial power conversion
+Technology news
+Dec 16, 2026
+Munich, Germany – 16 December 2026 – Infineon Technologies AG (FSE: IFX / OTCQX: IFNNY) introduces two EiceDRIVER™ 650 V half-bridge gate driver ICs for IGBTs, silicon MOSFETs and CoolSiC™ MOSFETs. The devices are the industry's first 650 V half-bridge gate driver ICs to integrate DESAT short-circuit protection in a compact PG-DSO-8 package. They enable designers to improve system robustness while reducing external component count and design complexity. Target applications include industrial motor drives, compressors, inverters and offline AC-DC power supplies for telecommunications and lighting applications.
+Based on Infineon’s second-generation thin-film SOI technology, the devices provide high noise immunity and enhanced reliability in demanding switching environments. They support operation up to 650 V. The 2EDL2582F65 provides ±2.5 A source/sink gate-drive capability and the 2EDL2504F65 provides +0.25 A / -0.5 A source/sink gate-drive capability. Integrated functions include a bootstrap diode, undervoltage lockout on both channels, shoot-through prevention logic and dead-time management. The drivers are compatible with both 3.3 V and 5 V logic interfaces.
+With typical propagation delays of 55 ns, delay matching of less than 10 ns and dV/dt immunity of up to ±50 V/ns, the devices enable efficient and reliable switching performance. Infineon’s SOI technology also supports operation under negative transient voltages down to -100 V, enhancing robustness in harsh switching conditions commonly found in industrial power conversion systems.
+The integrated protection architecture supports DESAT detection on both the low-side and high-side channels, helping safeguard power switches during short-circuit events. Automatic fault recovery simplifies system implementation and improves reliability. The devices are qualified for industrial applications according to relevant JEDEC47/20/22 requirements and offer pin-to-pin compatibility with existing half-bridge gate driver solutions.
+Availability
+The EiceDRIVER 2EDL2582F65 (2EDL2582F65XUMA1) and 2EDL2504F65 (2EDL2504F65XUMA1) are available in the PG-DSO-8 package. The products are compliant with RoHS requirements. Evaluation and design support resources are available through Infineon’s gate driver ecosystem, including application notes and online design resources. Further information is available at www.infineon.com/part/2EDL2582F65 and https://www.infineon.com/part/2EDL2504F65 .
+About Infineon
+Infineon Technologies AG is a global semiconductor leader in automotive, edge systems and power systems. Infineon drives decarbonization and digitalization with its products and solutions. The company had around 58,100 employees worldwide (end of September 2026) and generated revenue of about €16.4 billion in the 2026 fiscal year (ending 30 September). Infineon is listed on the Frankfurt Stock Exchange (ticker symbol: IFX) and in the USA on the OTCQX International over-the-counter market (ticker symbol: IFNNY).
+Press Photos
+Download All
+(2)
+EiceDRIVER™ 2EDL2504
+The new EiceDRIVER™ devices are the industry's first 650 V half-bridge gate driver ICs to integrate DESAT short-circuit protection in a compact PG-DSO-8 package
+JPEG
+1500x1250 px
+Download
+&times;
+EiceDRIVER™ 2EDL2582
+The new EiceDRIVER™ devices are the industry's first 650 V half-bridge gate driver ICs to integrate DESAT short-circuit protection in a compact PG-DSO-8 package
+JPEG
+1500x1250 px
+Download
+&times;
+Share in WeChat
+Scan the QR code with your WeChat App to share this page.
+Information Number : inftn202612-041
+Veronika Seifried
+Spokesperson Power Systems Division (PS)
++49 89 234 61662
+Send email
