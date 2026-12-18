@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { toolPath, tools } from '../../lib/tool-landings';
+export function getStaticPaths() {
+  return tools.map((tool) => ({ params: { slug: tool.id }, props: { tool } }));
+}
+const { tool } = Astro.props;
+const related = tools.filter((item) => tool.related.includes(item.id));
+---
+<BaseLayout title={tool.title} description={tool.description}>
+  <article class="mx-auto max-w-3xl space-y-6" data-no-i18n lang="zh-Hant">
+    <a href="/tools/" class="text-sky-700 underline dark:text-sky-300">所有工程工具</a>
+    <h1 class="text-3xl font-semibold">{tool.title}</h1>
+    <p>{tool.description}</p>
+    <a href={`/#/${tool.id}`} class="inline-block rounded border border-sky-600 px-4 py-2 font-semibold text-sky-700 dark:text-sky-300">開啟互動工具</a>
+    <section><h2 class="text-xl font-semibold">怎麼用</h2><p>{tool.quickStart}</p></section>
+    <section><h2 class="text-xl font-semibold">模型與使用限制</h2><p>{tool.limits}</p></section>
+    <nav aria-label="相關工具"><h2 class="text-xl font-semibold">相關工具</h2>
+      <ul class="list-inside list-disc">
+        {related.map((item) => <li><a href={toolPath(item.id)} class="text-sky-700 underline dark:text-sky-300">{item.title}</a></li>)}
+      </ul>
+    </nav>
+  </article>
+</BaseLayout>

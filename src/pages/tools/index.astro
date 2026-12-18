@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { toolPath, tools } from '../../lib/tool-landings';
+---
+<BaseLayout title="電力電子工程工具索引" description="PE.LAB 的電路模擬、電源選型、磁件、半導體、PCB、控制與效率工程工具及用法。">
+  <section class="mx-auto max-w-5xl space-y-5" data-no-i18n lang="zh-Hant">
+    <h1 class="text-3xl font-semibold">電力電子工程工具</h1>
+    <p>先看各工具的用法與限制，再進工作台操作。</p>
+    <ul class="divide-y divide-slate-300 dark:divide-slate-700">
+      {tools.map((tool) => <li class="py-3">
+        <a href={toolPath(tool.id)} class="font-semibold text-sky-700 underline dark:text-sky-300">{tool.title}</a>
+        <p>{tool.description}</p>
+      </li>)}
+    </ul>
+  </section>
+</BaseLayout>

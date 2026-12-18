@@ -16,7 +16,8 @@ const pathname = Astro.url.pathname;
 const siteName = 'PE.LAB';
 const fullTitle = `${title} | ${siteName}`;
 const ogImage = new URL('/og-image.jpg', Astro.site ?? Astro.url).href;
-const canonical = new URL(pathname, Astro.site ?? Astro.url).href;
+const canonicalPath = /^\/tools(?:\/|$)/.test(pathname) ? pathname.replace(/\/?$/, '/') : pathname;
+const canonical = new URL(canonicalPath, Astro.site ?? Astro.url).href;
 const versionInfo = getVersionPayload();
 
 const navItems = [
@@ -48,6 +49,7 @@ const navItems = [
     </script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
