@@ -22,9 +22,9 @@ const versionInfo = getVersionPayload();
 const navItems = [
   { href: '/#/home', label: '首頁', match: (p: string) => p === '/' },
   { href: '/#/archive', label: '快訊', match: (p: string) => p.startsWith('/daily') },
-  { href: '/calculators/buck', label: 'Buck 計算器', match: (p: string) => p.startsWith('/calculators/buck') },
-  { href: '/calculators/ipc2221', label: 'PCB 溫升', match: (p: string) => p.startsWith('/calculators/ipc2221') },
-  { href: '/calculators/efficiency', label: '效率熱損', match: (p: string) => p.startsWith('/calculators/efficiency') },
+  { href: '/#/buck-design', label: 'Buck 計算器', match: (p: string) => p.startsWith('/#/buck-design') },
+  { href: '/#/ipc2221', label: 'PCB 溫升', match: (p: string) => p.startsWith('/#/ipc2221') },
+  { href: '/#/efficiency', label: '效率熱損', match: (p: string) => p.startsWith('/#/efficiency') },
 ];
 ---
 
@@ -155,7 +155,7 @@ const navItems = [
             <span>內部計算採 SI 單位（PCB 幾何採 mil），所有快訊皆經來源快照驗證。</span>
           </div>
           <div class="flex flex-wrap items-center gap-4 font-mono">
-            <a href="/calculators" class="hover:text-sky-600 dark:hover:text-sky-400">/calculators</a>
+            <a href="/#/llc" class="hover:text-sky-600 dark:hover:text-sky-400">設計計算</a>
             <a href="/rss.xml" class="hover:text-sky-600 dark:hover:text-sky-400">/rss.xml</a>
             <a href="/version.json" class="hover:text-sky-600 dark:hover:text-sky-400">/version.json</a>
             <span class="text-slate-400 dark:text-slate-500" title={`Built at ${versionInfo.builtAt}`}>

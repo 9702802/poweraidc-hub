@@ -77,3 +77,26 @@
  .pelab-v2 .pe-main-entry{padding:9px 10px}
  .pelab-v2 .pe-main-entries{margin-top:9px}
 }
+/* V4.2 integrated calculator pages */
+.pelab-v2 .pe-int-grid{display:grid;grid-template-columns:minmax(260px, .86fr) minmax(0,1.35fr);gap:16px;align-items:start}
+.pelab-v2 .pe-int-grid .pe-panel{min-width:0}
+.pelab-v2 .pe-int-presets,.pelab-v2 .pe-int-links .pe-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.pelab-v2 .pe-int-field{margin:12px 0}
+.pelab-v2 .pe-int-field>label,.pelab-v2 .pe-int-mode{display:block;font-size:13px;color:#afc0cf;margin-bottom:6px}
+.pelab-v2 .pe-int-field>div{display:flex;gap:8px}
+.pelab-v2 .pe-int-field input,.pelab-v2 .pe-int-field select,.pelab-v2 .pe-int-mode select{min-width:0;border:1px solid #314657;border-radius:8px;background:#0c1720;color:#e7eff5;padding:9px 10px;font:inherit}
+.pelab-v2 .pe-int-field input{flex:1;width:0}
+.pelab-v2 .pe-int-field select{width:90px}
+.pelab-v2 .pe-int-mode select{display:block;width:100%;margin-top:6px}
+.pelab-v2 .pe-int-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.pelab-v2 .pe-int-metrics>div{background:#0b1721;border:1px solid #273c4c;border-radius:10px;padding:12px}
+.pelab-v2 .pe-int-metrics small{display:block;color:#a3b6c5;font-size:12px}
+.pelab-v2 .pe-int-metrics strong{display:block;color:var(--gold);font-size:clamp(15px,2vw,22px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-top:6px}
+.pelab-v2 .pe-int-warning{border-left:3px solid #f6cf58;background:#302818;color:#ffe2a0;padding:10px 12px;border-radius:6px}
+.pelab-v2 .pe-int-bar-label{font-size:12px;color:#a3b6c5;margin:8px 0 4px}
+.pelab-v2 .pe-int-bar{height:8px;border-radius:8px;background:#233647;overflow:hidden}
+.pelab-v2 .pe-int-bar span{height:100%;display:block}
+.pelab-v2 .pe-int-grid [hidden]{display:none!important}
+.pelab-v2 .pe-int-grid button:disabled{opacity:.45;cursor:not-allowed}
+.pelab-v2 .pe-int-links{margin-top:16px}
+@media(max-width:720px){.pelab-v2 .pe-int-grid{grid-template-columns:1fr}}

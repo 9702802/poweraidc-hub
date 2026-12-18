@@ -2,7 +2,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadDailyItems, TOPIC_LIST, TOPIC_MAP } from '../lib/daily';
 import PelabV2 from '../components/PelabV2.astro';
-import ToolArt from '../components/ToolArt.astro';
 import weekly from '../data/weekly.json';
 type Focus = {title:string; metric?:string; source:string; start:string; end:string};
 const today = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date());
@@ -16,30 +15,7 @@ for (const entry of items) {
   topicCounts.set(entry.data.topic, (topicCounts.get(entry.data.topic) ?? 0) + 1);
 }
 
-const calculators = [
-  {
-    href: '/calculators/buck',
-    badge: 'DC-DC',
-    title: 'Buck 穩態計算器',
-    subtitle: 'Fixed-Frequency CCM / DCM',
-    desc: '計算佔空比 D、電感漣波 ΔIL、尖峰/谷值電流，以及分項顯示電容與 ESR 輸出電壓漣波（線性疊加保守估計）。',
-  },
-  {
-    href: '/calculators/ipc2221',
-    badge: 'PCB / IPC-2221',
-    title: 'PCB 走線溫升與線寬計算器',
-    subtitle: 'Trace Width ⇄ Current ⇄ ΔT',
-    desc: '依據 IPC-2221 外層/內層經驗曲線三向互算，支援 mil / mm、oz / µm、°C / °F 單位切換與有效範圍警示。',
-  },
-  {
-    href: '/calculators/efficiency',
-    badge: 'Thermal / Power',
-    title: '效率與熱損計算器',
-    subtitle: 'η ⇄ Pin / Pout / Ploss',
-    desc: '支援效率反推輸入功率與熱損耗，或由實測 Pin / Pout 計算轉換效率，支援 mW / W / kW / MW 多級切換。',
-  },
-  { href:'/calculators/gate-drive', badge:'MOSFET', title:'閘極驅動功耗', subtitle:'Qg × ΔVGS × fs', desc:'依閘極電荷與切換頻率估算驅動電源負擔。' },
-];
+
 ---
 
 <BaseLayout title="首頁快訊與工程工具">
@@ -203,50 +179,7 @@ const calculators = [
   </section>
 
     </Fragment>
-    <Fragment slot="calculators">
-  <!-- Original Calculators Quick Grid -->
-  <section aria-labelledby="calc-grid-heading" class="space-y-4">
-    <div class="flex items-center justify-between">
-      <div>
-        <h2 id="calc-grid-heading" class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-          電力電子工程計算器
-        </h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400">
-          電源轉換、PCB 與驅動功耗試算。
-        </p>
-      </div>
-      <a href="/calculators" class="text-xs font-medium text-sky-600 hover:text-sky-500 dark:text-sky-400">
-        查看全部 →
-      </a>
-    </div>
 
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {calculators.map((calc) => (
-        <a
-          href={calc.href}
-          class="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:border-sky-400 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900/70 dark:hover:border-sky-500/60"
-        >
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-sky-300">
-                {calc.badge}
-              </span>
-              <span class="text-sm text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-sky-500" aria-hidden="true">
-                →
-              </span>
-            </div>
-            <h3 class="text-base font-bold text-slate-900 group-hover:text-sky-600 dark:text-white dark:group-hover:text-sky-400">
-              {calc.title}
-            </h3>
-            <ToolArt href={calc.href} /><p class="font-mono text-xs text-slate-500 dark:text-slate-400">{calc.subtitle}</p>
-            <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">{calc.desc}</p>
-          </div>
-        </a>
-      ))}
-    </div>
-  </section>
-
-    </Fragment>
   </PelabV2>
   <style>
   h2{scroll-margin-top:9rem}
