@@ -39,3 +39,10 @@ npm run fingerprint -- src/content/daily/<item>.md data/snapshots/<hash>.txt
 | `DOT_API_BASE` | Variable | 選填，預設 `https://api.openai.com/v1` |
 
 本機試跑（不會上線）：`DOT_MODE=dry-run DOT_DRYRUN_DIR=/tmp/dot OPENAI_API_KEY=… DOT_MODEL=… npx tsx scripts/collect/collect.ts --report /tmp/dot/report.json`
+
+## 繁中 / English（`public/i18n/`）
+
+- 網站原文是繁體中文。訪客第一次來時依瀏覽器語言決定：`zh-*` → 繁中，其他 → English；右上角「繁中 / EN」按鈕可切換，選擇會記住（localStorage `pelab-lang`）。網址加 `?lang=en` 或 `?lang=zh` 可直接指定。
+- 英文是瀏覽器端依字典 `public/i18n/en.js` 替換畫面文字（包含首頁 app 動態產生的文字與 canvas 標籤），不改動原始檔。字典沒涵蓋的句子保持中文，不會半中半英。
+- Dot 的每日快訊內文、標題與摘要有指紋驗證，用 `data-no-i18n` 排除，英文模式下仍顯示中文原文並加註說明。
+- 匯入新版首頁後執行 `npm run i18n:check`，會列出還沒有英文的中文字串，補進 `en.js` 即可。

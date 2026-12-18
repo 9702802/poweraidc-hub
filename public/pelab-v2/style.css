@@ -100,3 +100,8 @@
 .pelab-v2 .pe-int-grid button:disabled{opacity:.45;cursor:not-allowed}
 .pelab-v2 .pe-int-links{margin-top:16px}
 @media(max-width:720px){.pelab-v2 .pe-int-grid{grid-template-columns:1fr}}
+
+/* Language switch (繁中 / EN) */
+.pelab-v2 .pe-lang{border-color:var(--edge);color:var(--muted);margin-left:auto}
+.pelab-v2 .pe-lang button[aria-pressed="true"]{background:var(--gold);color:#09131e}
+@media(max-width:850px){.pelab-v2 .pe-lang{order:1}.pelab-v2 .pe-cat-nav{order:2}}

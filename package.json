@@ -11,7 +11,8 @@
     "validate": "tsx scripts/validate/validate-content.ts",
     "validate:offline": "tsx scripts/validate/validate-content.ts --offline",
     "check": "tsc --noEmit && vitest run && tsx scripts/validate/validate-content.ts",
-    "fingerprint": "tsx scripts/validate/fingerprint.ts"
+    "fingerprint": "tsx scripts/validate/fingerprint.ts",
+    "i18n:check": "node scripts/i18n/check.cjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
