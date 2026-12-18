@@ -60,7 +60,14 @@ $('play').addEventListener('click',toggle);
 $('step').addEventListener('click',()=>{if(playing)toggle();const d=get('d')/100, state=point.sample(phase).state;changePhase(state==='ON'?d+point.off/2:state==='OFF'&&!point.ccm?(d+point.off+1)/2:d/2)});
 for(const [id] of defs)$('in-'+id).addEventListener('input',update);
 document.querySelectorAll('#pelab-v2 [data-top]').forEach(b=>b.addEventListener('click',()=>{type=b.dataset.top;phase=get('d')/200;$('phase').value=Math.floor(phase*100);document.querySelectorAll('#pelab-v2 [data-top]').forEach(k=>k.setAttribute('aria-pressed',String(k===b)));update()}));
-$('reset').addEventListener('click',()=>{if(playing)toggle();for(const [id,,,,,,value] of defs)$('in-'+id).value=value;type='buck';document.querySelectorAll('#pelab-v2 [data-top]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.top===type)));phase=.10;$('phase').value=10;update()});
+window.PELabApplyBuck=function(values){
+ if(!defs.every(([id])=>Number.isFinite(values[id])&&values[id]>=.001&&values[id]<=1e6)||values.d>=100)return false;
+ if(playing)toggle();type='buck';
+ for(const [id,,,min,max,step] of defs){const el=$('in-'+id);el.min=Math.min(min,values[id]);el.max=Math.max(max,values[id]);el.step='any';el.value=values[id];}
+ document.querySelectorAll('#pelab-v2 [data-top]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.top===type)));
+ phase=values.d/200;$('phase').value=Math.floor(phase*100);update();return true;
+};
+$('reset').addEventListener('click',()=>{if(playing)toggle();for(const [id,,,min,max,step,value] of defs){const el=$('in-'+id);el.min=min;el.max=max;el.step=step;el.value=value;}type='buck';document.querySelectorAll('#pelab-v2 [data-top]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.top===type)));phase=.10;$('phase').value=10;update()});
 function download(name,rows){const csv='\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $('csv').addEventListener('click',()=>{const rows=[['topology','mode','Vin_V','D','fs_Hz','L_H','R_ohm','time_s','PWM','IL_A','Vsw_V']];for(let i=0;i<=300;i++){const s=point.sample(i/100);rows.push([type,point.ccm?'CCM':'DCM',get('vin'),get('d')/100,get('fs')*1e3,get('l')*1e-6,get('r'),i*point.T/100,s.pwm,s.il,s.vsw])}download('pelab-waveforms.csv',rows)});
 const selected=new Set(data.slice(0,2).map(d=>d.id));const fmt=(v,u='')=>v==null?'—':v+u;

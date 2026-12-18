@@ -1,14 +1,13 @@
 (function(root){
 'use strict';
-const ROUTES={home:'首頁','pe-lab':'Circuit Playground',topology:'Topology Explorer',llc:'LLC Design Lab',loss:'Loss Breakdown Lab',aidc:'AIDC Explorer','pe-benchmark':'Power Benchmark',selector:'Topology Selection',animation:'Circuit Animation',magnetics:'Magnetics Design',semiconductor:'Semiconductor Lab',control:'Control Loop Lab',pcb:'PCB Power Lab',archive:'快訊'};
+const ROUTES={home:'首頁','pe-lab':'Circuit Playground',topology:'Topology Explorer',llc:'LLC Design Lab',loss:'Loss Breakdown Lab',aidc:'AIDC Explorer','pe-benchmark':'Power Benchmark',selector:'Topology Selection',animation:'Circuit Animation',magnetics:'Magnetics Design',semiconductor:'Semiconductor Lab',control:'Control Loop Lab',pcb:'PCB Power Lab',archive:'快訊','buck-design':'Buck 穩態計算',ipc2221:'IPC-2221 溫升',efficiency:'效率與熱損', 'gate-drive':'閘極驅動功耗'};
 const CATS={
  archive:{label:'快訊',items:[['archive','每日工程快訊']]},
  selector:{label:'架構選型',items:[['selector','選型工作台'],['topology','架構總覽 Topology'],['aidc','AIDC 供電鏈路']]},
  'pe-lab':{label:'電路實驗',items:[['pe-lab','Buck / Boost 實驗室'],['animation','架構時序動畫']]},
- llc:{label:'設計計算',items:[['llc','LLC 諧振槽'],['loss','損耗分析'],['magnetics','磁件設計'],['semiconductor','功率元件'],['control','控制迴路'],['pcb','PCB 導體']]},
+ llc:{label:'設計計算',items:[['llc','LLC 諧振槽'],['loss','損耗分析'],['magnetics','磁件設計'],['semiconductor','功率元件'],['control','控制迴路'],['pcb','PCB 導體'],['buck-design','Buck 穩態'],['ipc2221','IPC-2221 溫升'],['efficiency','效率熱損'],['gate-drive','閘極驅動']]},
  'pe-benchmark':{label:'資料庫',items:[['pe-benchmark','原廠 Reference Design']]}
 };
-const LEGACY_CALCS=[['/calculators','既有計算器'],['/calculators/buck','Buck 穩態'],['/calculators/ipc2221','PCB 溫升'],['/calculators/efficiency','效率熱損'],['/calculators/gate-drive','閘極驅動']];
 const ALIASES={'legacy':'llc','news':'archive','calc-grid-heading':'llc','briefings-heading':'archive','pe-archive':'archive','pe-archive-source':'archive','pe-archive-mount':'archive'};
 const routeCat=Object.fromEntries(Object.entries(CATS).flatMap(([cat,v])=>v.items.map(([r])=>[r,cat])));
 function resolve(hash){
@@ -29,7 +28,6 @@ function init(doc,win){
   sub.replaceChildren();sub.classList.toggle('show',Boolean(group&&group.items.length>1));
   if(group&&group.items.length>1){
    for(const [r,label] of group.items){const a=doc.createElement('a');a.href='#/'+r;a.textContent=label;if(r===route)a.setAttribute('aria-current','page');sub.append(a)}
-   if(cat==='llc')for(const [href,label] of LEGACY_CALCS){const a=doc.createElement('a');a.href=href;a.textContent=label+' ↗';a.className='pe-external';sub.append(a)}
   }
   current.textContent=group&&group.items.length>1?group.label+' › '+ROUTES[route]:ROUTES[route];home.hidden=route==='home';app.dataset.currentRoute=route;
   doc.title=ROUTES[route]+' | PE.LAB';

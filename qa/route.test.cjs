@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {ROUTES,CATS,resolve,init}=require('../public/pelab-v2/route.js');
 function el(o={}){return {dataset:{},hidden:false,attrs:{},kids:[],style:{setProperty(k,v){this[k]=v}},scrollTop:0,scrollLeft:0,setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},replaceChildren(){this.kids=[]},append(a){this.kids.push(a)},classList:{toggle(k,v){this[k]=v}},getBoundingClientRect(){return {top:20}},...o}}
-const names=Object.keys(ROUTES);assert.equal(names.length,14);
+const names=Object.keys(ROUTES);assert.equal(names.length,18);
 const views=names.map(peView=>el({dataset:{peView}}));
 const nav=['home',...Object.keys(CATS)].map(peCat=>el({dataset:{peCat}}));
 const app=el({querySelectorAll(sel){return sel==='[data-pe-view]'?views:nav},addEventListener(){}});
@@ -13,9 +13,9 @@ init(doc,win);
 function verify(route){assert.equal(views.filter(v=>!v.hidden).length,1);assert.equal(views.find(v=>!v.hidden).dataset.peView,route);assert.equal(nav.filter(n=>n.attrs['aria-current']==='page').length,1);assert.equal(events.at(-1),route);assert.equal(elements['pe-workspace'].scrollTop,0);assert.equal(elements['pe-back-home'].hidden,route==='home')}
 verify('home');
 for(const n of names.slice(1)){assert.equal(resolve('#'+n).route,n);assert.equal(resolve('#/'+n).route,n);win.location.hash='#/'+n;elements['pe-workspace'].scrollTop=500;callbacks.hashchange();verify(n)}
-assert.equal(pv.length,14);
-callbacks.hashchange();assert.equal(pv.length,14);
+assert.equal(pv.length,18);
+callbacks.hashchange();assert.equal(pv.length,18);
 for(const [hash,target] of [['#calc-grid-heading','llc'],['#briefings-heading','archive'],['#pe-lab','pe-lab'],['#pe-benchmark','pe-benchmark'],['#legacy','llc'],['#news','archive']]){win.location.hash=hash;callbacks.hashchange();verify(target);}
-win.location.hash='#/llc';callbacks.hashchange();assert.equal(elements['pe-subnav'].kids.length,11);assert.equal(elements['pe-subnav'].kids.filter(k=>k.attrs['aria-current']==='page').length,1);
+win.location.hash='#/llc';callbacks.hashchange();assert.equal(elements['pe-subnav'].kids.length,10);assert.equal(elements['pe-subnav'].kids.filter(k=>k.attrs['aria-current']==='page').length,1);
 assert(pv.every(e=>e[0]==='event'&&e[1]==='page_view'&&e[2].send_to==='G-E1GDE74W1X'&&e[2].page_location.startsWith('https://poweraidc-hub.pages.dev/#/')));
-console.log('PASS: 14 routed views, six category routes, legacy hashes, 11 design sublinks, fresh route event, one explicit GA4 event per route transition');
+console.log('PASS: 18 routed views, six category routes, legacy hashes, 10 integrated design sublinks, fresh route event, one explicit GA4 event per route transition');
