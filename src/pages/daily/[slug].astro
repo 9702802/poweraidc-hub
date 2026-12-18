@@ -34,7 +34,7 @@ const blocks = parseMarkdownBlocks(body);
     <header class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/70">
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <span class="rounded-md border border-sky-200 bg-sky-50 px-2.5 py-0.5 font-medium text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300">
-          {topicMeta.zhLabel} ({topicMeta.label})
+          {topicMeta.zhLabel}<span class="pelab-zh-only"> ({topicMeta.label})</span>
         </span>
         <span class="font-mono text-slate-500 dark:text-slate-400">收錄日期：{data.date}</span>
         <span class="font-mono text-slate-500 dark:text-slate-400">來源發布：{data.sourcePublishedAt}</span>
@@ -43,16 +43,16 @@ const blocks = parseMarkdownBlocks(body);
         </span>
       </div>
 
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{data.title}</h1>
+      <h1 data-no-i18n lang="zh-Hant" class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{data.title}</h1>
 
       <dl class="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm sm:grid-cols-2 dark:border-slate-800 dark:bg-slate-950/60">
         <div>
           <dt class="text-xs font-semibold text-slate-500 uppercase dark:text-slate-400">操作條件 (Operating Condition)</dt>
-          <dd class="mt-1 font-mono text-xs text-slate-900 dark:text-slate-100">{data.operatingCondition}</dd>
+          <dd data-no-i18n lang="zh-Hant" class="mt-1 font-mono text-xs text-slate-900 dark:text-slate-100">{data.operatingCondition}</dd>
         </div>
         <div>
           <dt class="text-xs font-semibold text-slate-500 uppercase dark:text-slate-400">工程影響 (Engineering Impact)</dt>
-          <dd class="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-200">{data.engineeringImpact}</dd>
+          <dd data-no-i18n lang="zh-Hant" class="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-200">{data.engineeringImpact}</dd>
         </div>
       </dl>
 
@@ -72,7 +72,10 @@ const blocks = parseMarkdownBlocks(body);
       </div>
     </header>
 
-    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/70">
+    <p class="pelab-en-only rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-xs text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-300">
+      This briefing is published in Traditional Chinese. The page controls are shown in English; the article text, figures and source citations are kept exactly as verified.
+    </p>
+    <section data-no-i18n lang="zh-Hant" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/70">
       <MarkdownBlocks blocks={blocks} />
     </section>
 

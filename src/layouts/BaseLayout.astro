@@ -33,6 +33,9 @@ const navItems = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Language: browser default (zh → 繁中, else English) or the visitor's choice -->
+    <script is:inline src="/i18n/en.js"></script>
+    <script is:inline src="/i18n/i18n.js"></script>
     <!-- Google Analytics 4 -->
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-E1GDE74W1X"></script>
     <script is:inline>
@@ -73,6 +76,13 @@ const navItems = [
     </script>
     <style is:global>
       body.pelab-home { background:#08111b; overflow:hidden; }
+      html:not([data-lang='en']) .pelab-en-only { display:none !important; }
+      html[data-lang='en'] .pelab-zh-only { display:none !important; }
+      .pelab-lang { display:inline-flex; flex:none; border:1px solid rgba(100,116,139,.45); border-radius:7px; overflow:hidden; font-size:12px; font-weight:700; line-height:1; }
+      .pelab-lang button { padding:6px 9px; color:inherit; opacity:.7; background:transparent; cursor:pointer; }
+      .pelab-lang button:hover { opacity:1; }
+      .pelab-lang button[aria-pressed='true'] { opacity:1; background:#0284c7; color:#fff; }
+      .pelab-lang button:focus-visible { outline:2px solid #38bdf8; outline-offset:-2px; }
       .pelab-main{ width:100%; max-width:1450px; margin:0 auto; padding:6px; box-sizing:border-box; }
     </style>
   </head>
@@ -123,6 +133,11 @@ const navItems = [
               </svg>
               <span>RSS</span>
             </a>
+
+            <div class="pelab-lang" role="group" aria-label="語言 / Language" data-no-i18n>
+              <button type="button" data-set-lang="zh" lang="zh-Hant" title="繁體中文">繁中</button>
+              <button type="button" data-set-lang="en" lang="en" title="English">EN</button>
+            </div>
 
             <button
               id="theme-toggle"
