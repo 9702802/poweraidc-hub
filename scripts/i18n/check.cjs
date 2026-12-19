@@ -18,6 +18,14 @@ for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.js'))){
  const s=fs.readFileSync(path.join(dir,f),'utf8');
  const re=/(["'`])((?:\\.|(?!\1).)*?)\1/g;let m;
  while((m=re.exec(s))){ if(!CJK.test(m[2]))continue;
+   // Already bilingual in the source: T('中文','English') / ['中文','English',…],
+   // { zh:'…', en:'…' } notes, and '中文 / English' messages. These never reach
+   // the dictionary, so they are not reported.
+   const after=s.slice(re.lastIndex,re.lastIndex+400), before=s.slice(Math.max(0,m.index-6),m.index);
+   const next=/^\s*,\s*(["'`])((?:\\.|(?!\1).)*?)\1/.exec(after);
+   if(next && !CJK.test(next[2])) continue;
+   if(/zh\s*:\s*$/.test(before) || /\b(?:T|txt)\(\s*$/.test(before)) continue;
+   const parts=m[2].split(' / '); if(parts.length>1 && !CJK.test(parts[parts.length-1])) continue;
    for(let seg of m[2].split(/<[^>]*>|\$\{[^}]*\}/)){ seg=seg.trim(); if(!seg||!CJK.test(seg))continue;
      const out=t(seg); if(CJK.test(out)) left.set(seg,f);} }
 }
