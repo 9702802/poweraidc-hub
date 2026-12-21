@@ -1,0 +1,68 @@
+---
+import PEWeeklyLayout from '../../layouts/PEWeeklyLayout.astro';
+import issues from '../../data/pe-weekly.json';
+const issue = issues.find(row => row.date === '2026-12-21');
+if (!issue) throw new Error('Missing issue 2026-12-21 in pe-weekly.json');
+---
+<PEWeeklyLayout title={issue.title + '｜本週大事 ' + issue.issue} description={issue.summary} date={issue.date}>
+
+<div class="hero">
+<section>
+<div class="meta">PE.LAB WEEKLY &nbsp; / &nbsp; 01 &nbsp; · &nbsp; 2026.12.21</div>
+<h1><span class="gold">800 V</span> 供電，<br>短路時誰先跳脫？</h1>
+<p class="intro">同樣是 150 µF 的電容，電壓從 400 V 升到 800 V，儲能就從 12 J 增至 48 J。機櫃裡一條支路短路時，能不能只切掉那一條，得先看這些能量往哪裡流。</p>
+</section>
+<section class="lab" aria-label="互動算例">
+<div class="cap"><strong>電容儲能試算</strong><span class="mon">E = ½ CV²</span></div>
+<div class="chart"><span>400 V</span><div class="track" aria-hidden="true"><i id="a"></i></div><b id="lo">12 J</b></div>
+<div class="chart high"><span>800 V</span><div class="track" aria-hidden="true"><i id="b"></i></div><b class="gold" id="hi">48 J</b></div>
+<div class="adjust"><label for="load">電容量</label><input type="range" id="load" aria-valuetext="150 µF" min="25" max="300" value="150" step="5"><output id="qty" for="load">150 µF</output></div>
+<p class="note">假設電容兩端分別承受 400 V、800 V。儲能不等於故障釋放能量，電流峰值還取決於迴路阻抗和電源限流。</p>
+</section>
+</div>
+<div class="line"><h2>本週大事</h2><span class="mon">2026.12.14 – 12.20 &nbsp; / &nbsp; 3 則</span></div>
+<article class="item">
+<div class="num">01</div>
+<div class="by"><div class="tag">工程指南</div>Schneider Electric · 12/15</div>
+<section><h3>想讓故障支路先跳脫，光看型錄夠嗎？</h3>
+<p>Schneider Electric 指出，轉換器供電的直流母線發生故障時，電容會先放電，產生陡峭的電流尖峰。單看型錄上的切斷時間，可能誤判哪一級先動作。要讓故障支路先跳脫、其他支路繼續供電，就要在同一次故障中，分別核對支路和上游的電流與切斷時序。</p>
+<div class="links"><a href="https://blog.se.com/datacenter/2026/12/15/800-vdc-standards-specifiers-guide/">Schneider 選型指南</a><a href="/#/aidc">探索 AIDC 供電鏈路</a></div></section>
+</article>
+<article class="item">
+<div class="num">02</div>
+<div class="by"><div class="tag">元件公告</div>Infineon · 12/16</div>
+<section><h3>半橋驅動器整合 DESAT，還要驗證什麼？</h3>
+<p>Infineon 發表兩款 650 V 半橋驅動器，在 8 腳封裝內整合高、低側去飽和偵測（DESAT），可減少外部保護元件。選型時仍要核對每個半橋承受的電壓，以及從故障發生到功率開關關斷的總時間。650 V 規格不足以支持直接跨接 800 V 母線。</p>
+<div class="links"><a href="https://www.infineon.com/technology-news/2026/inftn202612-041">Infineon 原廠公告</a><a href="/daily/2026-12-17-infineon-desat-eicedriver/">站內快訊與兩款料號比較</a></div></section>
+</article>
+<article class="item">
+<div class="num">03</div>
+<div class="by"><div class="tag">安全認證</div>UL Solutions · 12/16</div>
+<section><h3>Eaton 浸沒式中壓固態變壓器通過 UL 2877 認證</h3>
+<p>UL Solutions 確認 Eaton NeoCore 指定機型通過 UL 2877 第六版評估。這一版新增浸沒式中壓電源的安全要求與測試，涵蓋絕緣材料及介電液。認證範圍限於公告列出的上游設備，機櫃內的保護協調和整機效率仍須另行驗證。</p>
+<div class="links"><a href="https://www.ul.com/news/ul-solutions-certifies-first-medium-voltage-solid-state-transformer-under-ai-data-center-0">UL 認證範圍與型號</a></div></section>
+</article>
+<aside class="more">
+<div class="meta">延伸閱讀 &nbsp; / &nbsp; TI 原廠實測 &nbsp; · &nbsp; 2026.12</div>
+<h3>10 kW 熱插拔板的 109°C，量在哪裡？</h3>
+<p>本期算例的 150 µF 取自 TI PMP23645 測試報告表 1-1。翻到圖 2-1，板子正面的熱像最高顯示 109°C。這張圖在 25°C 環境、開放無風扇、800 V 和 14 A 下拍攝，電壓乘電流約 11.2 kW。引用時要保留這組條件，不能把板面熱點當作 10 kW 額定工作點的晶片接面溫度。</p>
+<div class="links"><a href="https://www.ti.com/lit/ug/tidufj5/tidufj5.pdf#page=7">TI 測試報告 · 圖 2-1</a><a href="/#/efficiency">試算效率與熱損</a></div>
+</aside>
+<script is:inline>
+(() => {
+
+const el=id=>document.getElementById(id);
+function refresh(){
+ const c=Number(el('load').value);
+ el('qty').textContent=c+' µF';
+ el('load').setAttribute('aria-valuetext',c+' µF');
+ for(const [id,bar,v] of [['lo','a',400],['hi','b',800]]){
+  const energy=c*v*v/2e6;
+  el(id).textContent=Number(energy.toFixed(1))+' J';
+  el(bar).style.width=energy/96*100+'%';
+ }
+}
+el('load').addEventListener('input',refresh);refresh();
+})();
+</script>
+</PEWeeklyLayout>

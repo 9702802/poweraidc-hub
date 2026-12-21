@@ -1,0 +1,31 @@
+---
+import issues from '../data/pe-weekly.json';
+const latest = issues[0];
+---
+<aside class="pew-link" data-no-i18n data-pe-weekly={latest.date}>
+  <a class="pew-read" href={'/weekly/' + latest.date + '/'}>
+    <span class="pew-tag"><span class="pelab-zh-only">本週大事</span><span class="pelab-en-only" lang="en">Weekly</span></span>
+    <time datetime={latest.date}>{latest.date.replaceAll('-', '.')}</time>
+    <strong><span class="pelab-zh-only" lang="zh-Hant">{latest.title}</span><span class="pelab-en-only" lang="en">{latest.titleEn} (中文)</span></strong>
+    <span class="pew-arrow" aria-hidden="true">→</span>
+  </a>
+  <a href="/weekly/" class="pew-past"><span class="pelab-zh-only">所有期數</span><span class="pelab-en-only" lang="en">All issues</span></a>
+</aside>
+<style>
+  .pew-link {display:flex;align-items:center;gap:18px;border:1px solid var(--edge);border-left:4px solid var(--gold);border-radius:10px;padding:0 18px;margin:6px 0 10px;background:var(--panel)}
+  .pew-link .pew-read {min-width:0;display:flex;align-items:center;gap:14px;flex:1;padding:13px 0;color:var(--ink)}
+  .pew-tag,.pew-arrow {color:var(--gold);font-size:17px;font-weight:750;white-space:nowrap}
+  .pew-arrow {margin-left:auto;font-size:20px}
+  time {font:13px monospace;white-space:nowrap;color:var(--muted)}
+  .pew-link .pew-past {font-size:14px;white-space:nowrap;color:var(--cyan);padding:11px 0}
+  .pew-read:hover strong,.pew-past:hover {text-decoration:underline;text-underline-offset:4px}
+  @media(max-width:780px) {
+    .pew-link {gap:6px;padding:0 12px;position:relative}
+    .pew-link .pew-read {display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;padding:11px 0}
+    .pew-read strong {grid-column:1/3;font-size:15px;line-height:1.5}
+    .pew-tag {font-size:15px}
+    .pew-link .pew-past {position:absolute;top:0;right:12px;font-size:13px}
+    .pew-arrow {font-size:16px}
+  }
+  @media(max-width:375px) {time{display:none}}
+</style>

@@ -1,0 +1,17 @@
+---
+import PEWeeklyLayout from '../../layouts/PEWeeklyLayout.astro';
+import issues from '../../data/pe-weekly.json';
+---
+<PEWeeklyLayout title="本週大事｜歷期週刊" description="PE.LAB 每週精選電力電子與 AI 資料中心的技術動態，附原始出處、設計取捨與互動算例。">
+  <section class="issue-list">
+    <div class="meta">PE.LAB WEEKLY</div>
+    <h1>本週大事</h1>
+    {issues.map(row => (
+      <a href={'/weekly/' + row.date + '/'}>
+        <div class="meta">VOL. {row.issue} &nbsp; / &nbsp; <time datetime={row.date}>{row.date.replaceAll('-', '.')}</time></div>
+        <h2>{row.title} →</h2>
+        <p>{row.summary}</p>
+      </a>
+    ))}
+  </section>
+</PEWeeklyLayout>
