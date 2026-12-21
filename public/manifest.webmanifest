@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "PE.LAB — Power Electronics Lab",
+  "short_name": "PE.LAB",
+  "description": "電力電子 × AI 資料中心每日快訊與工程計算器 / Power electronics briefings and design calculators.",
+  "lang": "zh-Hant",
+  "dir": "ltr",
+  "start_url": "/?utm_source=pwa&utm_medium=homescreen",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#08111b",
+  "theme_color": "#000000",
+  "categories": ["education", "productivity", "utilities"],
+  "icons": [
+    { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Buck 計算器", "short_name": "Buck", "url": "/#/buck-design", "icons": [{ "src": "/brand/icon-192.png", "sizes": "192x192" }] },
+    { "name": "LLC 設計", "short_name": "LLC", "url": "/#/llc", "icons": [{ "src": "/brand/icon-192.png", "sizes": "192x192" }] },
+    { "name": "每日快訊", "short_name": "快訊", "url": "/#/archive", "icons": [{ "src": "/brand/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
