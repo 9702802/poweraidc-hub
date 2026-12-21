@@ -1,0 +1,97 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  date?: string;
+}
+const { title, description, date } = Astro.props;
+const base = Astro.site ?? new URL("https://poweraidc-hub.pages.dev");
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, "/"), base).href;
+const meta = {
+  "@context": "https://schema.org",
+  "@type": date ? "Article" : "CollectionPage",
+  headline: title, description, inLanguage: "zh-Hant", url: canonical,
+  ...(date ? { datePublished: date, mainEntityOfPage: canonical } : {}),
+  author: {"@type":"Organization",name:"PE.LAB",url:base.href},
+  publisher: {"@type":"Organization",name:"PE.LAB",url:base.href},
+};
+---
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{title} | PE.LAB</title>
+<meta name="description" content={description}/>
+<link rel="canonical" href={canonical}/>
+<meta name="theme-color" content="#09131e"/>
+<meta property="og:site_name" content="PE.LAB"/>
+<meta property="og:type" content={date ? 'article' : 'website'}/>
+<meta property="og:title" content={title}/>
+<meta property="og:description" content={description}/>
+<meta property="og:url" content={canonical}/>
+<meta property="og:image" content={new URL('/og-image.jpg', base).href}/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="icon" href="/favicon.ico"/>
+<link rel="manifest" href="/manifest.webmanifest"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<script type="application/ld+json" is:inline set:html={JSON.stringify(meta).replace(/</g, '\\u003c')}></script>
+<script is:inline>
+  // Only send analytics from the public production origin, never from local QA.
+  if (location.origin === 'https://poweraidc-hub.pages.dev') {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config','G-E1GDE74W1X');
+    const tracker = document.createElement('script');
+    tracker.async = true;
+    tracker.src = 'https://www.googletagmanager.com/gtag/js?id=G-E1GDE74W1X';
+    document.head.appendChild(tracker);
+  }
+</script>
+<style is:inline>
+
+:root{color-scheme:dark;--bg:#09131e;--panel:#101e2d;--edge:#2a3d4f;--ink:#eaf1f7;--muted:#afc1d2;--cyan:#42d4e7;--gold:#f6cf58}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 Arial,"PingFang TC","Noto Sans CJK TC","Noto Sans TC","Microsoft JhengHei",sans-serif}header,main,footer{width:min(1100px,91%);margin:auto}header,nav,footer,.line,.links,.cap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+header,footer,.line,.cap{justify-content:space-between}header{height:74px;border-bottom:1px solid var(--edge)}a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
+.brand{font:900 24px/1.2 Arial,sans-serif;letter-spacing:.02em;color:var(--ink)}.brand span,.gold{color:var(--gold)}nav{font-size:14px}nav a,footer{color:var(--muted)}nav b{color:var(--gold)}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.32;text-wrap:balance}h1{font-size:clamp(36px,4.6vw,59px);letter-spacing:-.04em;margin:15px 0 18px}h2{font-size:24px}h3{font-size:clamp(19px,2vw,24px);letter-spacing:-.015em}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%;padding:48px 0 42px}.intro{color:#c5d3df;max-width:28em;font-size:17px;line-height:1.85}
+.meta,.mon{font:600 12px/1.65 'SFMono-Regular',Consolas,monospace;letter-spacing:.075em}.meta{color:var(--cyan)}.mon,.note{color:var(--muted)}.note{font-size:13px;line-height:1.7}.lab{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:22px 25px}
+.cap{margin-bottom:14px;gap:4px}.cap strong{font-size:17px}.cap .mon{font-size:14px}
+.chart{display:grid;grid-template-columns:50px minmax(0,1fr) 82px;align-items:center;gap:12px;font:600 15px/1.5 Consolas,monospace;margin:10px 0}.chart b{font-size:21px;text-align:right;font-variant-numeric:tabular-nums}.track{background:#273b4e;border-radius:3px}.track i{display:block;height:17px;border-radius:3px;background:var(--cyan);width:12.5%}.chart.high .track i{background:var(--gold);width:50%}
+.adjust{display:grid;grid-template-columns:auto 1fr 75px;align-items:center;gap:14px;font-size:14px;border-top:1px solid #334559;margin-top:17px;padding:13px 0 9px}input{min-width:0;width:100%;accent-color:var(--gold);cursor:pointer;margin:0}output{text-align:right;font-weight:700;color:var(--gold)}
+.line{border-bottom:1px solid var(--edge);padding-bottom:14px;gap:8px}.item{display:grid;grid-template-columns:54px 185px minmax(0,1fr);padding:27px 0;gap:15px;border-bottom:1px solid var(--edge)}
+.num{font:500 29px/1.2 Consolas,monospace;color:var(--gold)}.tag{font-size:14px;font-weight:650;color:var(--cyan)}.by{color:var(--muted);font-size:13px}.item p,.more p{margin:9px 0 10px;color:#c6d3de}.links{gap:5px 22px;font-size:14px;font-weight:650}.links a:after{content:" ↗";opacity:.85}
+.more{margin:34px 0 38px;border-left:3px solid var(--gold);padding:0 0 0 22px}.more h3{margin-top:7px}.more p{max-width:55em}
+footer{border-top:1px solid var(--edge);padding:19px 0 26px;font-size:13px}
+@media(max-width:850px){.hero{grid-template-columns:1fr;gap:23px;padding:30px 0}.intro{max-width:100%}h1 br{display:none}.item{grid-template-columns:40px 1fr;gap:8px 10px}.num{grid-row:1/3;font-size:24px}.by{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap}.line h2{font-size:22px}}
+@media(max-width:540px){header,main,footer{width:90%}header{height:62px;gap:8px}.brand{font-size:21px}nav{gap:14px;font-size:13px}nav a:first-child{display:none}h1{font-size:36px;margin:12px 0}h1 br{display:block}.intro{font-size:16px}.lab{padding:16px}.chart{gap:8px;grid-template-columns:46px minmax(0,1fr) 70px;font-size:14px}.chart b{font-size:18px}.meta,.mon{letter-spacing:.02em}.line .mon{font-size:11px}.item{grid-template-columns:30px 1fr;padding:22px 0}.item section{grid-column:1/-1}.num{grid-row:1;font-size:21px}.item p,.more p{font-size:15px}.more{padding-left:15px}.cap .mon{font-size:12px}.links{gap:6px 16px}footer{gap:6px}}
+
+nav a.selected {color:var(--gold);font-weight:700}
+.issue-list {padding:48px 0 64px;min-height:62vh}
+.issue-list h1 {margin-bottom:28px}
+.issue-list a {display:block;border-top:1px solid var(--edge);padding:25px 0}
+.issue-list h2 {color:var(--gold);margin:6px 0 10px}
+.issue-list p {color:var(--ink);max-width:42em}
+@media(max-width:360px){nav{gap:9px}nav a{font-size:12px}.brand{font-size:19px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/" aria-label="PE.LAB 首頁">PE<span>.</span>LAB</a>
+  <nav aria-label="站內導覽">
+    <a href="/">首頁</a>
+    <a class="selected" href="/weekly/" aria-current={date ? undefined : 'page'}>本週大事</a>
+    <a href="/#/archive">快訊</a>
+    <a href="/#/aidc">AIDC</a>
+  </nav>
+</header>
+<main data-pelab-weekly={date || 'index'}><slot /></main>
+<footer><span>PE.LAB &nbsp; / &nbsp; Power Electronics Lab</span><a href="/weekly/">所有期數</a><a href="/#/archive">瀏覽所有快訊 →</a></footer>
+{import.meta.env.PROD && <script is:inline>
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  });
+</script>}
+</body></html>

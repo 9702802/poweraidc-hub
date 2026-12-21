@@ -1,0 +1,9 @@
+[
+  {
+    "date": "2026-12-21",
+    "issue": "01",
+    "title": "800 V 供電，短路時誰先跳脫？",
+    "titleEn": "800 V DC protection: which device trips first?",
+    "summary": "從電容放電、閘極驅動到中壓電源認證，三則消息看懂 800 VDC 保護設計。試算 400 V 和 800 V 的電容儲能差距。"
+  }
+]

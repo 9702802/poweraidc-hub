@@ -1,6 +1,6 @@
 /* PE.LAB service worker — offline support for the homepage calculators.
  *
- * - Pages (HTML navigations), daily news, RSS and version.json: network-first,
+ * - Pages (HTML navigations), daily news, weekly issues, RSS and version.json: network-first,
  *   so new daily posts show up as soon as the visitor is online. The cached
  *   copy is only used when the network is unavailable.
  * - Static assets (JS/CSS/images/fonts): served from cache, refreshed in the
@@ -15,7 +15,7 @@ const PRECACHE = /*__PWA_PRECACHE__*/ ['/'] /*__END__*/;
 
 const CACHE = `pelab-${VERSION}`;
 const OFFLINE_PAGE = '/';
-const NETWORK_FIRST = [/^\/daily\//, /^\/rss\.xml$/, /^\/version\.json$/, /^\/sitemap/, /^\/robots\.txt$/];
+const NETWORK_FIRST = [/^\/daily\//, /^\/weekly\//, /^\/rss\.xml$/, /^\/version\.json$/, /^\/sitemap/, /^\/robots\.txt$/];
 const STATIC_EXT = /\.(?:js|mjs|css|png|jpe?g|webp|gif|svg|ico|woff2?|ttf|webmanifest|json)$/i;
 
 self.addEventListener('install', (event) => {
