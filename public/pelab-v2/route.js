@@ -4,7 +4,7 @@ const ROUTES={home:'首頁','pe-lab':'Circuit Playground',topology:'Topology Exp
 const CATS={
  archive:{label:'快訊',items:[['archive','每日工程快訊']]},
  selector:{label:'架構選型',items:[['selector','選型工作台'],['topology','架構總覽 Topology'],['aidc','AIDC 供電鏈路']]},
- 'pe-lab':{label:'電路實驗',items:[['pe-lab','Buck / Boost 實驗室'],['animation','架構時序動畫']]},
+ 'pe-lab':{label:'電路實驗',items:[['pe-lab','即時電路實驗室'],['animation','架構時序動畫']]},
  llc:{label:'設計計算',items:[['llc','LLC 諧振槽'],['loss','損耗分析'],['magnetics','磁件設計'],['semiconductor','功率元件'],['control','控制迴路'],['pcb','PCB 導體'],['buck-design','Buck 穩態'],['ipc2221','IPC-2221 溫升'],['efficiency','效率熱損'],['gate-drive','閘極驅動']]},
  'pe-benchmark':{label:'資料庫',items:[['pe-benchmark','原廠 Reference Design']]}
 };

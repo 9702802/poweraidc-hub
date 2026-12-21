@@ -720,3 +720,26 @@ window.PELAB_EN_PATTERNS = [
   ['黃 Q=', 'Yellow Q='],
   ['^開啟 (.+) 實驗室$', 'Open the $1 lab']
 ];
+
+Object.assign(window.PELAB_EN,{
+  "操作 21 種架構，從 Buck 到 LLC、DAB、PSFB 與 PFC。": "Explore 21 circuits, from Buck to LLC, DAB, PSFB and PFC.",
+  "查看 19 種基本時序，再將選定架構帶進即時電路實驗室。": "Inspect 19 timing diagrams and open the selected circuit in the live lab.",
+  "可將選定架構帶入實驗室，調整電路參數並查看波形。": "Open this topology in the live lab to adjust parameters and observe waveforms.",
+  "切換導通模式、諧振頻率與相移角，比較電壓和電流。": "Compare voltage and current across conduction modes, frequencies and phase shifts.",
+  "開啟即時電路實驗室": "Open live circuit lab",
+  "只呈現正規化的功能方塊及主要理想電壓／區間訊號；不解算電流、寄生、死區、磁通或全部 gate。CLLLC / LLC 非實際槽波形；PFC 單一高頻週期。可將選定架構帶入實驗室，調整電路參數並查看波形。": "These normalized diagrams show ideal voltages and switching intervals. They omit current, parasitics, dead time, flux and detailed gate signals. LLC and CLLLC illustrate timing only. PFC shows one switching period. Open the selected circuit in the live lab to adjust its parameters and inspect the waveforms.",
+  "必須是大於 0 的有限數值": "must be a finite number greater than zero",
+  "不支援的電路拓撲": "Unsupported topology",
+  "占空比須介於 0 和 1 之間": "Duty must be between 0 and 1",
+  "正激式採等匝復磁繞組，占空比上限為 50%": "The equal-turn reset winding limits forward duty to 50%",
+  "電感": "Inductance",
+  "匝數比": "Turns ratio",
+  "第二顆電感": "Second inductance",
+  "臨界負載電阻": "Critical load resistance",
+  "輸入電壓": "Input voltage",
+  "負載電阻": "Load resistance",
+  "參數超出可計算範圍": "Parameters are outside the supported range",
+  "相位必須是有限數值": "Phase must be finite",
+  "LLC 即時波形 →": "LLC waveforms →",
+  "帶入即時電路實驗室 →": "Open in live circuit lab →"
+});
