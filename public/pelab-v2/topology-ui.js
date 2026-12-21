@@ -41,9 +41,27 @@ function open(id){
  $('topology-title').textContent=d.name+' · '+d.zh;$('topology-summary').textContent=d.summary;
  $('topology-source').href=d.source;$('topology-source').textContent='原廠技術資料';
  const content=$('topology-detail');
- if(d.mode==='existing'){content.innerHTML='<p class="pe-note">此架構已有專屬互動實驗室，可前往操作電路波形或增益曲線。</p><a class="pe-primary" id="t-existing-link" href="'+d.link+'">開啟 '+d.name+' 實驗室</a>';if(d.id==='buck'||d.id==='boost')$('t-existing-link').addEventListener('click',()=>document.querySelector('[data-top="'+d.id+'"]')?.click());return}
+ if(d.mode==='existing'){content.innerHTML='<p class="pe-note">此架構已有專屬互動實驗室，可前往操作電路波形或增益曲線。</p><a class="pe-primary" id="t-existing-link" href="'+d.link+'">開啟 '+d.name+' 實驗室</a>';if(d.id==='llc'){
+ const a=document.createElement('a');a.className='pe-primary';a.id='cl-transfer';a.href='#/pe-lab';a.setAttribute('data-no-i18n','')
+ a.textContent=document.documentElement.dataset.lang==='en'?'LLC waveforms →':'LLC 即時波形 →'
+ a.addEventListener('click',()=>window.PE47load(d.id));content.append(' ',a)
+ }else $('t-existing-link').addEventListener('click',()=>window.PE47load(d.id));return}
  if(!state[d.id])state[d.id]=Object.fromEntries(fieldDefs(d).map(([k,,,,,def])=>[k,def]));
  const p=state[d.id];content.innerHTML='<div class="t-anatomy" aria-label="功能方塊示意">'+d.nodes.map((n,i)=>(i?'<span aria-hidden="true">›</span>':'')+'<div>'+n+'</div>').join('')+'</div><p class="pe-note">功能方塊示意，非完整接線原理圖。</p><div class="t-principle"><article><strong>'+ (d.mode==='four'?'Buck 區':['dab','clllc'].includes(d.mode)?'正向':'工作區間 A')+'</strong><p>'+d.on+'</p></article><article><strong>'+(d.mode==='four'?'Boost 區':['dab','clllc'].includes(d.mode)?'反向':'工作區間 B')+'</strong><p>'+d.off+'</p></article></div><div class="pe-lab-grid t-calc"><div class="pe-panel"><strong>理想解析試算</strong><p class="t-eq">'+d.eq+'</p><div id="topology-controls">'+(d.mode==='four'?'<label>工作區 <select id="t-buck-mode"><option value="buck">Buck</option><option value="boost">Boost</option></select></label>':'')+fieldDefs(d).map(([key,label,min,max,step])=>'<div class="pe-param"><label for="t-in-'+key+'">'+label+'<output id="t-val-'+key+'"></output></label><input id="t-in-'+key+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+p[key]+'"></div>').join('')+'</div></div><div class="pe-panel"><div id="topology-result" class="v3-results"></div><p id="topology-error" role="status"></p><svg id="topology-chart" viewBox="0 0 555 285" role="img" aria-label="理想模型參數掃描"></svg><p class="pe-note">曲線為固定其他參數的理想解析試算，不是實測或開關波形。</p></div></div><div class="t-principle"><article><strong>適合的應用</strong><p>'+d.fit+'</p></article><article><strong>設計取捨</strong><p>'+d.tradeoff+'</p></article></div><p class="pe-note">n = Np/Ns。理想穩態、忽略損耗與寄生；CCM 是否成立須依負載、電感及頻率另行檢查，不提供元件額定或安全保證。DAB、CLLLC 與 PFC 使用各自專用理想模型。</p>';
+ const link=document.createElement('a')
+ link.className='pe-primary';link.href='#/pe-lab';link.id='cl-transfer'
+ link.textContent=document.documentElement.dataset.lang==='en'?'Open in live circuit lab →':'帶入即時電路實驗室 →'
+ link.setAttribute('data-no-i18n','')
+ link.addEventListener('click',()=>{
+  const input={...p}
+  if(p.duty!==undefined)input.d=p.duty
+  if(p.L!==undefined)input.l=p.L
+  if(p.buckMode)input.region=p.buckMode
+  if(p.n)input.n=1/p.n
+  if(d.id==='psfb')input.phi=p.duty*1.8
+  window.PE47load(d.id,input)
+ })
+ content.append(link)
  if(d.mode==='four')$('t-buck-mode').value=p.buckMode||'buck';
  $('topology-controls').addEventListener('input',()=>update(d));$('topology-controls').addEventListener('change',()=>update(d));update(d);
 }
