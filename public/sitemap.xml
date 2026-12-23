@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://poweraidc-hub.pages.dev/tools/examples/</loc></url>
+  <url><loc>https://poweraidc-hub.pages.dev/tools/llc-loss-100khz-1kw/</loc></url>
+  <url><loc>https://poweraidc-hub.pages.dev/tools/llc-loss-200khz-1kw/</loc></url>
+  <url><loc>https://poweraidc-hub.pages.dev/tools/llc-loss-500khz-1kw/</loc></url>
+  <url><loc>https://poweraidc-hub.pages.dev/tools/llc-loss-1mhz-1kw/</loc></url>
+  <url><loc>https://poweraidc-hub.pages.dev/tools/llc-gain-q02/</loc></url>
+  <url><loc>https://poweraidc-hub.pages.dev/tools/llc-gain-q04/</loc></url>
+  <url><loc>https://poweraidc-hub.pages.dev/tools/llc-gain-q08/</loc></url>
+  <url><loc>https://poweraidc-hub.pages.dev/tools/llc-capacitive-region-boundary/</loc></url>
+  <url><loc>https://poweraidc-hub.pages.dev/tools/llc-zvs-boundary-light-load/</loc></url>
+  <url><loc>https://poweraidc-hub.pages.dev/tools/llc-cr-voltage-stress/</loc></url>
+  <url><loc>https://poweraidc-hub.pages.dev/tools/buck-48v-to-12v-20a/</loc></url>
+  <url><loc>https://poweraidc-hub.pages.dev/tools/buck-24v-to-5v-10a/</loc></url>
+</urlset>

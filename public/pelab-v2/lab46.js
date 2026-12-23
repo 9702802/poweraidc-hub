@@ -166,8 +166,8 @@
         return { input, output };
       });
 
-      // Draw each shared path once. Mixed ON/OFF currents have a neutral
-      // shared color and never create a second, opposing set of particles.
+      // Draw each shared path once. Mixed ON/OFF currents share one color
+      // and never create a second, opposing set of particles.
       const input = merge(phases[0].input, phases[1].input);
       const output = merge(phases[0].output, phases[1].output);
       const cap = output === steel ? violet : steel;

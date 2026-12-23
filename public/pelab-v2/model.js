@@ -508,7 +508,7 @@ const sources={
 function make(id){
  const four=id==='four',fc=id==='flying',N=fc?2:1
  const title=t=>four?t('四開關非反相升降壓','Four-switch non-inverting buck–boost'):
-  fc?t('飛跨電容三電平降壓','Flying-capacitor three-level buck'):t('中點箝位三電平降壓','Neutral-point clamped three-level buck')
+  fc?t('飛跨電容三電平降壓','Flying-capacitor three-level buck'):t('中點箝位三電平降壓','Three-level NPC buck')
  const fields=t=>[
   ['vin',t('輸入電壓 Vin','Input Vin'),'V',1,800,1,48,1,100],
   ['d',t('占空比 D','Duty D'),'%',1,99,1,four?40:25],
