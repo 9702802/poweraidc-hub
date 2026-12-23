@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://poweraidc-hub.pages.dev/sitemap.xml

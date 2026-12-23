@@ -12,6 +12,7 @@ const ALIASES={'legacy':'llc','news':'archive','calc-grid-heading':'llc','briefi
 const routeCat=Object.fromEntries(Object.entries(CATS).flatMap(([cat,v])=>v.items.map(([r])=>[r,cat])));
 function resolve(hash){
  const key=String(hash||'').replace(/^#\/?/,'');
+ if(key==='buck')return {route:'buck-design',anchor:null};
  return Object.hasOwn(ROUTES,key)?{route:key,anchor:null}:Object.hasOwn(ALIASES,key)?{route:ALIASES[key],anchor:key}:{route:'home',anchor:null};
 }
 function init(doc,win){

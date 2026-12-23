@@ -411,7 +411,7 @@ window.PELAB_EN = {
   '實測效率 vs. 輸出功率': 'Measured efficiency vs. output power',
   '原始量測點 · 不外插': 'Raw measured points · no extrapolation',
   '選取方案的原廠實測效率曲線': 'Vendor-measured efficiency curves of the selected designs',
-  '峰值不是滿載效率。DC-DC 級與 AC-DC 整機、輸出電壓、輔助電源及風扇邊界不同，不做總排名。缺少表列數據的方案只顯示原廠峰值，不生成假曲線；功率密度為原廠數字，體積邊界未統一。': 'Peak is not full-load efficiency. DC-DC stages and complete AC-DC units differ in output voltage, auxiliary supply and fan boundaries, so there is no overall ranking. Designs without tabulated data show only the vendor peak; no curves are invented. Power density is the vendor\'s figure and volume boundaries are not harmonized.',
+  '峰值不是滿載效率。DC-DC 級與 AC-DC 整機、輸出電壓、輔助電源及風扇邊界不同，不做總排名。缺少表列數據的方案只顯示原廠峰值，不生成假曲線；功率密度為原廠數字，體積邊界未統一。': 'Peak is not full-load efficiency. DC-DC stages and complete AC-DC units differ in output voltage, auxiliary supply and fan boundaries, so we do not rank these designs together. Designs without tabulated data show only the vendor peak; no curves are invented. Power density is the vendor\'s figure and volume boundaries are not harmonized.',
   '關鍵元件與 BOM 文件': 'Key components & BOM documents',
   '僅列已確認的公開元件；未核對的料號不推測。完整 BOM 請查原廠。': 'Only confirmed public components are listed; unverified part numbers are not guessed. See the vendor for the full BOM.',
   '公開來源 · 2026-12-15': 'Public sources · 2026-12-15',
