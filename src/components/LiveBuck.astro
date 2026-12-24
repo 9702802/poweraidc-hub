@@ -1,0 +1,77 @@
+---
+const links = [
+ ['pe-lab','開始電路實驗','Circuit lab','21 種架構與工作模式','21 interactive topologies','M2 16h5V5h8v11h7v-5M2 21h20'],
+ ['loss','比較 LLC 損耗','LLC losses','切換頻率與效率曲線','Frequency and efficiency','M3 21V13h4v8zM10 21V8h4v13zM17 21V3h4v18z'],
+ ['aidc','AIDC 供電鏈路','AIDC power','從 HVDC 到 GPU Core','From HVDC to GPU core','M9 2h6v5H9zM2 17h6v5H2zM16 17h6v5h-6zM12 7v5M5 17v-5h14v5']
+];
+---
+<section class="v5-start" data-no-i18n>
+ <div class="v5-deck">
+  <div class="v5-title">
+   <div class="v5-eyebrow">POWER ELECTRONICS LAB <span>V5.0</span></div>
+   <h1><span class="pelab-zh-only">電力電子<em>互動實驗室</em></span><span class="pelab-en-only">Power electronics<em>playground</em></span></h1>
+   <p class="pelab-zh-only">拉動占空比，觀察開關導通與截止時，電感電流和輸出電壓怎麼變化。</p>
+   <p class="pelab-en-only">Adjust the duty cycle to explore the switching path, inductor current and output voltage.</p>
+  </div>
+  <div id="v5-scope">
+   <div class="v5-scope-top">
+    <div><strong>Buck</strong> <span>DC–DC &nbsp; / &nbsp; CCM</span></div>
+    <span id="v5-phase"></span>
+    <button id="v5-play" type="button" aria-label="播放或暫停 / Play or pause"></button>
+   </div>
+   <svg class="v5-trace" viewBox="0 0 540 232" role="img" aria-label="理想 Buck 電路與開關電壓、電感電流 / Ideal Buck, switch voltage and inductor current">
+    <defs>
+     <pattern id="v5-grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <path d="M18 0H0V18" fill="none" stroke="#243444" stroke-width="1"/><circle cx="0" cy="0" r="1.8" fill="#486072"/>
+     </pattern>
+     <path id="v5-coil" d="M175 38h31a13 13 0 0 1 26 0a13 13 0 0 1 26 0a13 13 0 0 1 26 0a13 13 0 0 1 26 0h91"/>
+     <path id="v5-load" d="M401 38v9l-7 5 14 8-14 8 14 8-14 8 7 5v12H175"/>
+    </defs>
+    <rect width="540" height="232" fill="url(#v5-grid)"/>
+    <g stroke="#718596" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" fill="none">
+     <path d="M175 101H68V84M68 54V38h43M147 38H175M175 38V101M161 101v6h28v-6" />
+     <circle cx="68" cy="69" r="15" fill="#0d1b27"/><path d="M64 64h8m-4-4v8m-4 7h8" stroke-width="1.6" />
+     <path d="M175 58l-10 18h20z" fill="#0d1b27"/><path d="M164 58h22M345 38v26m-11 0h22m-22 8h22m-11 0v29M401 38h21"/>
+     <use href="#v5-coil"/><use href="#v5-load"/>
+     <path id="v5-arm" d="M111 38H147" stroke="#ffda53" stroke-width="3"/>
+     <g stroke-width="3" class="v5-loop">
+      <path id="v5-on" d="M175 101H68V84M68 54V38H175"/>
+      <path id="v5-off" d="M175 101V76M165 76h20l-10-18zM164 58h22M175 58V38"/>
+      <use href="#v5-coil"/><use href="#v5-load"/>
+     </g>
+     <path id="v5-current" stroke="#fff" stroke-width="3.4" stroke-dasharray="1 32"/>
+    </g>
+    <g fill="#e6f3fc">
+     <circle cx="175" cy="38" r="3.8"/><circle cx="175" cy="101" r="3.8"/><circle cx="345" cy="101" r="3.8"/><circle cx="345" cy="38" r="3.8"/><circle cx="401" cy="38" r="3.8"/>
+     <circle cx="111" cy="38" r="3.8"/><circle cx="147" cy="38" r="3.8"/>
+    </g>
+    <g fill="#abc0ce" font-size="14">
+     <text x="15" y="33">VIN</text><text x="15" y="51" fill="#eef5fc" font-size="17">24 V</text>
+     <text x="121" y="21">S</text><text x="151" y="74">D</text><text x="358" y="72">C</text><text x="418" y="72">R</text>
+     <text x="258" y="60" text-anchor="middle">L · 100 µH</text><text x="438" y="34">VOUT</text>
+     <text id="v5-out" x="438" y="60" font-size="23" font-weight="700" fill="#50e3ce">12 V</text>
+    </g>
+    <path d="M0 119H540M65 133v87m0-48h450M65 220h450" stroke="#385066"/>
+    <g stroke="#4b6175" stroke-dasharray="3 4"><path d="M215 127v93M365 127v93M515 127v93"/></g>
+    <g font-size="16" font-weight="600"><text x="18" y="156" fill="#ffda53">Vsw</text><text x="27" y="204" fill="#50e3ce">iL</text></g>
+    <g stroke-width="2.6" stroke-linecap="round" fill="none" stroke-linejoin="round"><path id="v5-pwm" stroke="#ffda53"/><path id="v5-il" stroke="#50e3ce"/></g>
+    <g id="v5-head"><path d="M0 127V220" stroke="#fbfcff" stroke-dasharray="3 3"/><circle id="v5-dot" r="4.5" fill="#fff" /></g>
+   </svg>
+   <div class="v5-console">
+    <label for="v5-d"><span class="pelab-zh-only">占空比</span><span class="pelab-en-only">Duty</span> <output id="v5-duty">50%</output></label>
+    <input type="range" id="v5-d" min="10" max="90" step="1" value="50"/>
+    <span id="v5-ripple">ΔiL 0.60 A</span>
+   </div>
+   <p class="v5-spec"><span class="pelab-zh-only">理想穩態 · 動畫慢放</span><span class="pelab-en-only">Ideal steady state · slow motion</span> &nbsp; / &nbsp; 100 kHz &nbsp; · &nbsp; R = 6 Ω</p>
+  </div>
+ </div>
+ <div class="v5-entries" aria-label="主入口 / Start">
+ {links.map(([route,zh,en,desc,descEn,path])=>
+  <a href={'#/'+route}>
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={path}/></svg>
+   <div><strong><span class="pelab-zh-only">{zh}</span><span class="pelab-en-only">{en}</span></strong>
+   <small><span class="pelab-zh-only">{desc}</span><span class="pelab-en-only">{descEn}</span></small></div>
+   <svg class="v5-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+  </a>)}
+ </div>
+</section>

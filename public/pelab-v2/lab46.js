@@ -203,7 +203,7 @@
 
     if (dual) interleaved();
     else single();
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 252" width="100%" height="auto" class="cl-circuit" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="system-ui,sans-serif" font-weight="500">${parts.join('')}<g opacity="0"><set attributeName="opacity" to="1" begin="0s" dur="indefinite"/>${dots.join('')}</g></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 252" width="100%" style="height:auto" class="cl-circuit" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="system-ui,sans-serif" font-weight="500">${parts.join('')}<g opacity="0"><set attributeName="opacity" to="1" begin="0s" dur="indefinite"/>${dots.join('')}</g></svg>`;
   };
 })();
 
@@ -358,7 +358,7 @@
     if (type === 'sepic') sepic();
     else if (forward || type === 'flyback') isolated();
     else return '';
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 252" width="100%" height="auto" class="cl-circuit" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="system-ui,sans-serif" font-weight="500">${parts.join('')}${dots.join('')}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 252" width="100%" style="height:auto" class="cl-circuit" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="system-ui,sans-serif" font-weight="500">${parts.join('')}${dots.join('')}</svg>`;
   };
 })();
 
@@ -752,6 +752,8 @@ document.addEventListener('pelab:route',recover)
 document.addEventListener('visibilitychange',recover)
 window.addEventListener('pageshow',recover)
 document.addEventListener('lab47:resume',recover)
+// V5 snapshots keep the model precision at conduction boundaries.
+window.PE5BasicState=()=>valid?{id:type,...Object.fromEntries(fields.map(([key])=>[key,p0[key]])),lock,view:trace}:null
 window.PE46load=function(id,q){
  if(!Object.prototype.hasOwnProperty.call(cfg,id))return
  choose(id,q)
@@ -1102,7 +1104,7 @@ globalThis.extraArt47=function(id,p,s){
    if(ps)label(61,239,'A '+s.ga+'   B '+s.gb,grey,16)
   }
   if(['llc','clllc','dab'].includes(id))res();else pwm()
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" width="100%" height="auto" class="cl-circuit" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="system-ui,sans-serif" font-weight="500">${parts.join('')}<g opacity="0"><set attributeName="opacity" to="1" begin="0s" dur="indefinite"/>${motion.join('')}</g></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" width="100%" style="height:auto" class="cl-circuit" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="system-ui,sans-serif" font-weight="500">${parts.join('')}<g opacity="0"><set attributeName="opacity" to="1" begin="0s" dur="indefinite"/>${motion.join('')}</g></svg>`
  }
 })();
 
@@ -1364,6 +1366,7 @@ function show(key,over,fromBuck=false){
  assign();update();play(playing)
  return true
 }
+window.PE5LabState=()=>def?(valid?{id,...p,view:String(track)}:null):window.PE5BasicState()
 window.PE47load=window.PE46load=show
 window.PELabApplyBuck=v=>{const ok=oldBuck(v);if(ok)show('buck',null,true);return ok}
 $('model').onchange=e=>show(e.target.value)

@@ -36,19 +36,7 @@ const meta = {
 <link rel="manifest" href="/manifest.webmanifest"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
 <script type="application/ld+json" is:inline set:html={JSON.stringify(meta).replace(/</g, '\\u003c')}></script>
-<script is:inline>
-  // Only send analytics from the public production origin, never from local QA.
-  if (location.origin === 'https://poweraidc-hub.pages.dev') {
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { window.dataLayer.push(arguments); };
-    window.gtag('js', new Date());
-    window.gtag('config','G-E1GDE74W1X');
-    const tracker = document.createElement('script');
-    tracker.async = true;
-    tracker.src = 'https://www.googletagmanager.com/gtag/js?id=G-E1GDE74W1X';
-    document.head.appendChild(tracker);
-  }
-</script>
+<script is:inline src="/pseo/analytics.js?v=5.0" defer></script>
 <style is:inline>
 
 :root{color-scheme:dark;--bg:#09131e;--panel:#101e2d;--edge:#2a3d4f;--ink:#eaf1f7;--muted:#afc1d2;--cyan:#42d4e7;--gold:#f6cf58}

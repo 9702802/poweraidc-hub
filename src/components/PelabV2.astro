@@ -1,17 +1,17 @@
 ---
+import LiveBuck from './LiveBuck.astro';
 import PEWeeklySpotlight from './PEWeeklySpotlight.astro';
 ---
 <link rel="stylesheet" href="/pelab-v2/lab46.css?v=4.7" />
 <link rel="stylesheet" href="/pelab-v2/style.css" />
 <link rel="stylesheet" href="/pelab-v2/aidc.css?v=4.5" />
-<div class="pelab-v2 pe-router" id="pelab-v2"><div class="pe-appbar"><a class="pe-brand" href="#/home" aria-label="PE.LAB 回首頁">PE<span>.</span>LAB</a><nav class="pe-cat-nav" aria-label="主分類"><a href="#/home" data-pe-cat="home" aria-current="page">首頁</a><a href="#/archive" data-pe-cat="archive">快訊</a><a href="#/selector" data-pe-cat="selector">架構選型</a><a href="#/pe-lab" data-pe-cat="pe-lab">電路實驗</a><a href="#/llc" data-pe-cat="llc">設計計算</a><a href="#/pe-benchmark" data-pe-cat="pe-benchmark">資料庫</a></nav><div class="pelab-lang pe-lang" role="group" aria-label="語言 / Language" data-no-i18n><button type="button" data-set-lang="zh" lang="zh-Hant" title="繁體中文">繁中</button><button type="button" data-set-lang="en" lang="en" title="English">EN</button></div></div><div class="pe-subnav" id="pe-subnav" aria-label="子功能"></div><div class="pe-workbar"><a href="#/home" class="pe-back-home" id="pe-back-home">⌂ 回首頁</a><span id="pe-current-page" aria-live="polite">首頁</span></div><div class="pe-workspace" id="pe-workspace">
+<link rel="stylesheet" href="/v5/site.css" />
+<link rel="stylesheet" href="/v5/loss.css" />
+<link rel="stylesheet" href="/v5/benchmark.css" />
+<link rel="stylesheet" href="/v5/flow.css" />
+<div class="pelab-v2 pe-router" id="pelab-v2"><div class="pe-appbar"><a class="pe-brand" href="#/home" aria-label="PE.LAB 回首頁"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path fill="#ffda53" d="M15 1H5L1 17h9L8 28l19-18H14l6-9z"/></svg>PE<span>.</span>LAB</a><nav class="pe-cat-nav" aria-label="主分類"><a href="#/home" data-pe-cat="home" aria-current="page">首頁</a><a href="#/archive" data-pe-cat="archive">快訊</a><a href="#/selector" data-pe-cat="selector">架構選型</a><a href="#/pe-lab" data-pe-cat="pe-lab">電路實驗</a><a href="#/llc" data-pe-cat="llc">設計計算</a><a href="#/pe-benchmark" data-pe-cat="pe-benchmark">資料庫</a></nav><button class="v5-projects" id="v5-projects" data-no-i18n><span class="pelab-zh-only">我的設計</span><span class="pelab-en-only">Designs</span></button><div class="pelab-lang pe-lang" role="group" aria-label="語言 / Language" data-no-i18n><button type="button" data-set-lang="zh" lang="zh-Hant" title="繁體中文">繁中</button><button type="button" data-set-lang="en" lang="en" title="English">EN</button></div></div><div class="pe-subnav" id="pe-subnav" aria-label="子功能"></div><div class="pe-workbar"><a href="#/home" class="pe-back-home" id="pe-back-home">⌂ 回首頁</a><span id="pe-current-page" aria-live="polite">首頁</span></div><div class="pe-workspace" id="pe-workspace">
 <section id="home" class="pe-route-view" data-pe-view="home">
- <section class="pe-home-top"><p class="pe-kicker">POWER ELECTRONICS LAB</p><h1>電力電子工程師的<span style="color:var(--gold)">工具站</span></h1><p class="pe-lead" style="max-width:720px">選型、計算、實驗、原廠資料，一站完成。先從三個主入口開始。</p>
- <div class="pe-main-entries" aria-label="主入口">
-  <a class="pe-main-entry primary" href="#/pe-lab"><span class="pe-entry-icon" aria-hidden="true">∿</span><h2>開始電路實驗</h2><p>操作 21 種架構，從 Buck 到 LLC、DAB、PSFB 與 PFC。</p><span class="pe-entry-open">進入實驗室 →</span></a>
-  <a class="pe-main-entry" href="#/loss"><span class="pe-entry-icon" aria-hidden="true">▥</span><h2>比較 LLC 損耗</h2><p>導通、切換、驅動、磁件損耗拆開比，找效率卡在哪。</p><span class="pe-entry-open">比較損耗 →</span></a>
-  <a class="pe-main-entry" href="#/aidc"><span class="pe-entry-icon" aria-hidden="true">▦</span><h2>AIDC 供電鏈路</h2><p><span class="pelab-zh-only" data-no-i18n>從 HVDC 到 GPU，試算電源架、BBU、瞬態與液冷。</span><span class="pelab-en-only" data-no-i18n>Explore HVDC, power shelves, BBU, GPU transients and cooling.</span></p><span class="pe-entry-open">探索鏈路 →</span></a>
- </div></section>
+ <LiveBuck />
  <PEWeeklySpotlight />
  <div class="pe-headline"><div><strong>今日快訊</strong> <span><slot name="headline" /></span></div><a class="pe-secondary" href="#/archive">看快訊 →</a></div>
  <h2 style="margin:4px 0 12px">全部功能 · 依分類</h2><div class="pe-home-cards" aria-label="工程工具"><h3 class="pe-group-title">架構選型</h3><a class="pe-entry" href="#/selector"><span class="pe-entry-icon" aria-hidden="true">↗</span><h3>Topology Selection</h3><p>輸入電源規格，篩選架構與工程驗證項目。</p><span class="pe-entry-open">開啟功能</span></a><a class="pe-entry" href="#/topology"><span class="pe-entry-icon" aria-hidden="true">◇</span><small>19 Power Topologies</small><h3>Topology Explorer</h3><p>分類比較常見電源架構、工作原理與理想轉換特性。</p><span class="pe-entry-open">開啟功能</span></a><a class="pe-entry" href="#/aidc"><span class="pe-entry-icon" aria-hidden="true">▦</span><small>Power Architecture</small><h3>AIDC Explorer</h3><p><span class="pelab-zh-only" data-no-i18n>比較供電鏈路、機櫃散熱與模組功率密度。</span><span class="pelab-en-only" data-no-i18n>Compare power paths, cooling and module density.</span></p><span class="pe-entry-open">開啟功能</span></a><h3 class="pe-group-title">電路實驗</h3><a class="pe-entry" href="#/pe-lab"><span class="pe-entry-icon" aria-hidden="true">∿</span><small>21 POWER STAGES</small><h3>Circuit Playground</h3><p>切換導通模式、諧振頻率與相移角，比較電壓和電流。</p><span class="pe-entry-open">開啟功能</span></a><a class="pe-entry" href="#/animation"><span class="pe-entry-icon" aria-hidden="true">∿</span><h3>Circuit Animation</h3><p>查看 19 種基本時序，再將選定架構帶進即時電路實驗室。</p><span class="pe-entry-open">開啟功能</span></a><h3 class="pe-group-title">設計計算</h3><a class="pe-entry" href="#/llc"><span class="pe-entry-icon" aria-hidden="true">≈</span><small>Resonant Tank</small><h3>LLC Design Lab</h3><p>調整 Lm、Lr、Cr、Q，查看增益和阻抗相角。</p><span class="pe-entry-open">開啟功能</span></a><a class="pe-entry" href="#/loss"><span class="pe-entry-icon" aria-hidden="true">▥</span><small>Loss & Sensitivity</small><h3>Loss Breakdown</h3><p>比較導通、切換、驅動與磁件損耗。</p><span class="pe-entry-open">開啟功能</span></a><a class="pe-entry" href="#/magnetics"><span class="pe-entry-icon" aria-hidden="true">◎</span><h3>Magnetics Design</h3><p>電感磁通、磁芯與銅損；變壓器匝數與伏秒。</p><span class="pe-entry-open">開啟功能</span></a><a class="pe-entry" href="#/semiconductor"><span class="pe-entry-icon" aria-hidden="true">▥</span><h3>Semiconductor Lab</h3><p>Si、SiC、GaN 使用者參數與熱／損耗比較。</p><span class="pe-entry-open">開啟功能</span></a><a class="pe-entry" href="#/control"><span class="pe-entry-icon" aria-hidden="true">≈</span><h3>Control Loop Lab</h3><p>CCM Buck 小訊號、Type III 與 Bode Plot。</p><span class="pe-entry-open">開啟功能</span></a><a class="pe-entry" href="#/pcb"><span class="pe-entry-icon" aria-hidden="true">▦</span><h3>PCB Power Lab</h3><p>1–30 層並聯走線、直流壓降與回路電感估算。</p><span class="pe-entry-open">開啟功能</span></a><h3 class="pe-group-title">資料庫與快訊</h3><a class="pe-entry" href="#/pe-benchmark"><span class="pe-entry-icon" aria-hidden="true">≡</span><small>Reference Designs</small><h3>Power Benchmark</h3><p>比較公開原廠方案、實測曲線及 BOM 文件。</p><span class="pe-entry-open">開啟功能</span></a><a class="pe-entry" href="#/archive"><span class="pe-entry-icon" aria-hidden="true">◫</span><small>Resources</small><h3>Engineering News & Tools</h3><p>每日快訊、焦點趨勢與既有工程計算器。</p><span class="pe-entry-open">開啟功能</span></a></div><div class="pe-panel pe-int-links"><h3>整合計算器 · V4.2</h3><div class="pe-actions"><a class="pe-secondary" href="#/buck-design">Buck 穩態與漣波</a><a class="pe-secondary" href="#/ipc2221">IPC-2221 線寬與溫升</a><a class="pe-secondary" href="#/efficiency">效率與熱損 / 設計預算</a><a class="pe-secondary" href="#/gate-drive">閘極驅動功耗</a></div></div></section>
@@ -35,7 +35,7 @@ import PEWeeklySpotlight from './PEWeeklySpotlight.astro';
 <script is:inline src="/pelab-v2/model.js?v=4.7" defer></script>
 <script is:inline src="/pelab-v2/data.js" defer></script>
 <script is:inline src="/pelab-v2/app.js?v=4.7" defer></script>
-<script is:inline src="/pelab-v2/v3.js?v=4.5" defer></script>
+<script is:inline src="/pelab-v2/v3.js?v=5.0" defer></script>
 <script is:inline src="/pelab-v2/engineering-model.js" defer></script>
 <script is:inline src="/pelab-v2/topology-model.js" defer></script>
 <script is:inline src="/pelab-v2/topology-ui.js?v=4.7" defer></script>
@@ -55,6 +55,12 @@ import PEWeeklySpotlight from './PEWeeklySpotlight.astro';
 <script is:inline src="/pelab-v2/focus-model.js?v=4.5" defer></script>
 <script is:inline src="/pelab-v2/focus-sources.js?v=4.5" defer></script>
 <script is:inline src="/pelab-v2/focus-ui.js?v=4.5" defer></script>
-<script is:inline src="/pelab-v2/aidc-ui.js?v=4.5" defer></script>
-<script is:inline src="/pelab-v2/lab46.js?v=4.7" defer></script>
-<script is:inline src="/pelab-v2/route.js?v=4.8" defer></script>
+<script is:inline src="/pelab-v2/aidc-ui.js?v=5.0" defer></script>
+<script is:inline src="/pelab-v2/lab46.js?v=5.0" defer></script>
+<script is:inline src="/pelab-v2/route.js?v=5.0" defer></script>
+<script is:inline src="/v5/loss.js" defer></script>
+<script is:inline src="/v5/benchmark.js" defer></script>
+<script is:inline src="/v5/flow.js" defer></script>
+<script is:inline src="/v5/scope.js" defer></script>
+<script is:inline src="/v5/projects.js" defer></script>
+<script is:inline src="/v5/app.js" defer></script>

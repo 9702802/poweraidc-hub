@@ -45,3 +45,12 @@ describe('service worker build step', () => {
     expect(sw).toMatch(/url\.origin !== self\.location\.origin\) return/);
   });
 });
+
+describe('service worker registration', () => {
+  // analytics.js is deferred, so window.PE5 does not exist yet when this inline script runs.
+  it.each(['BaseLayout', 'PEWeeklyLayout'])('%s registers without waiting for analytics', (name) => {
+    const layout = readFileSync(`src/layouts/${name}.astro`, 'utf8');
+    const condition = layout.match(/if \(([^\n]*'serviceWorker' in navigator)\)/)?.[1];
+    expect(condition).toBe("'serviceWorker' in navigator");
+  });
+});

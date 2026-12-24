@@ -2,7 +2,9 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..'),pub=path.join(root,'public');
-const {ROUTES}=require('../public/pelab-v2/route.js');
+const context={module:{exports:{}}};
+require('node:vm').runInNewContext(fs.readFileSync(path.join(pub,'pelab-v2','route.js'),'utf8'),context);
+const {ROUTES}=context.module.exports;
 const list=fs.readFileSync(path.join(root,'src/lib/pseo-pages.ts'),'utf8');
 const slugs=[...list.matchAll(/^\s+'([a-z0-9-]+)',$/gm)].map(m=>m[1]);
 assert.equal(slugs.length,12);
@@ -15,17 +17,22 @@ for(const [url,slug] of pages){
   if(slug!=='examples')assert(title.length<=57,url+' title length '+title.length);
   assert.equal((h.match(/<link rel="canonical" href="([^"]*)"/)||[])[1],'https://poweraidc-hub.pages.dev'+url,url+' canonical');
   assert(!/noindex/.test(h),url+' indexable');
-  assert(!/G-J6TKBDFLRJ/.test(h),url+' wrong GA4 id');
+  assert(!(h.match(/G-[A-Z0-9]{10}\b/g)||[]).some(id=>id!=='G-E1GDE74W1X'),url+' wrong GA4 id');
   assert(!/\/lab\//.test(h),url+' no /lab/ links');
   assert(h.includes('<link rel="stylesheet" href="/pseo/pseo.css">')&&h.includes('<script src="/pseo/analytics.js" defer></script>'),url+' assets');
   assert.equal((h.match(new RegExp('data-slug="'+slug+'"','g'))||[]).length,1,url+' analytics slug');
   for(const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))JSON.parse(m[1]);
+  assert.doesNotMatch(h,/href="[/][^"]*utm_/i,url+' no campaign tags on internal links');
   for(const [,href] of h.matchAll(/href="(\/[^"]*)"/g)){
     const u=new URL(href.replaceAll('&amp;','&'),'https://poweraidc-hub.pages.dev');
     if(u.pathname==='/'){
       if(!u.hash)continue;
       const route=u.hash.slice(2);assert(Object.hasOwn(ROUTES,route),url+' CTA route '+route);
-      if(slug!=='examples')assert.equal(u.search,'?utm_source=seo&utm_medium=pseo&utm_campaign='+slug,url+' CTA UTM');
+      if(slug!=='examples'){
+        const expected=slug.startsWith('buck-')?'buck-design':slug.startsWith('llc-loss-')?'loss':'llc';
+        assert.equal(route,expected,url+' matches calculator');
+        assert.equal(u.search,'?preset='+slug,url+' carries the example inputs');
+      }
     } else assert(pages.some(([p])=>p===u.pathname)||fs.existsSync(path.join(pub,u.pathname)),url+' link '+u.pathname);
   }
   if(slug!=='examples'){
@@ -34,5 +41,5 @@ for(const [url,slug] of pages){
     assert.equal((h.match(/<img [^>]*alt="[^"]+"/g)||[]).length,2,url+' alt');
   }
 }
-assert(!/G-J6TKBDFLRJ/.test(fs.readFileSync(path.join(pub,'pseo/analytics.js'),'utf8')));
-console.log('PASS: 12 group A pages + hub: canonical, titles, JSON-LD, CTAs to existing hash routes with UTM, no /lab/ or held links, GA4 G-E1GDE74W1X only');
+assert.deepEqual(fs.readFileSync(path.join(pub,'pseo/analytics.js'),'utf8').match(/G-[A-Z0-9]{10}\b/g),['G-E1GDE74W1X']);
+console.log('PASS: 12 group A pages + hub: canonical, titles, JSON-LD, CTAs to existing hash routes with preset IDs, no internal campaign tags, no /lab/ or held links, GA4 G-E1GDE74W1X only');

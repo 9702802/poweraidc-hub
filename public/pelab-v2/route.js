@@ -34,7 +34,7 @@ function init(doc,win){
   doc.title=ROUTES[route]+' | PE.LAB';
   workspace.scrollTop=0;workspace.scrollLeft=0;win.scrollTo(0,0);
   // A distinct virtual route produces one explicit page_view (including direct deep links).
-  if(route!==lastRoute){const campaign=lastRoute===null&&/[?&]utm_source=/.test(win.location.search)?win.location.search:'';const pageLocation=new URL('/'+campaign+'#/'+route,win.location.href).href;if(typeof win.gtag==='function'){win.gtag('event','page_view',{send_to:'G-E1GDE74W1X',page_location:pageLocation,page_title:doc.title,page_referrer:previousLocation});}lastRoute=route;previousLocation=pageLocation;}
+  if(route!==lastRoute){const campaign=lastRoute===null&&/[?&]utm_source=/.test(win.location.search)?win.location.search:'';const pageLocation=new URL('/'+campaign+'#/'+route,win.location.href).href;if(win.PE5){win.PE5.view(route)}else if(typeof win.gtag==='function'){win.gtag('event','page_view',{send_to:'G-E1GDE74W1X',page_location:pageLocation,page_title:doc.title,page_referrer:previousLocation});}lastRoute=route;previousLocation=pageLocation;}
   win.requestAnimationFrame(()=>{
    size();
    const target=anchor&&doc.getElementById(anchor);
