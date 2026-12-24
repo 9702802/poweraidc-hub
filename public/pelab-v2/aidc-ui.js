@@ -202,6 +202,7 @@ function getValues(){
  return p;
 }
 function refresh(){
+ window.PE5BusUpdate?.();
  const flow=state.tab==='flow',cmp=state.tab==='compare',plan=tools.isLab(),focus=state.tab==='focus',lib=state.tab==='cases'||focus;
  for(const [k,v] of [['tab',state.tab],['path',state.path],['spares',state.spares]])press(k,v);
  $('.ax-layout').hidden=lib;key('cases').hidden=state.tab!=='cases';key('topics').hidden=!focus;$('.ax-actions').hidden=lib;
@@ -294,7 +295,25 @@ host.addEventListener('click',e=>{
 let toTopics=false;
 document.addEventListener('click',e=>{if(e.target.closest('[data-open-topics]')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)toTopics=true});
 document.addEventListener('pelab:route',e=>{
- if(e.detail.route==='aidc'){switchTab(toTopics?'focus':'overview')}else tools.deactivate();toTopics=false;
+ if(e.detail.route==='aidc'){switchTab(toTopics?'focus':resumeTab||'overview')}else tools.deactivate();toTopics=false;resumeTab=null;
 });
+// Only the existing, bounded fields can be restored by a shared calculation.
+let resumeTab=null;
+window.PE5RackState=()=>({tab:state.tab,path:state.path,railV:state.railV,spares:state.spares,
+ ...Object.fromEntries(all('[data-field]').map(el=>[el.dataset.field,el.valueAsNumber]))});
+window.PE5RackApply=patch=>{
+ const s={...window.PE5RackState(),...patch};
+ if(!Object.hasOwn(paths,s.path)||!Object.hasOwn(tabs,s.tab)||!M.railOptions.includes(s.railV)||![0,1,2].includes(s.spares))return false;
+ for(const [k,[,lo,hi]] of Object.entries(definitions)){
+  if(!Number.isFinite(s[k])||s[k]<lo||s[k]>hi||(tools.whole.includes(k)&&!Number.isInteger(s[k])))return false;
+ }
+ if(s.limitC<=s.inletC||s.startV<=s.endV)return false;
+ for(const k of Object.keys(definitions)){key(k).value=s[k];syncSlider(k)}
+ key('rail').value=s.railV;
+ Object.assign(state,{path:s.path,railV:s.railV,spares:s.spares,focus:s.path==='direct'?'direct':'vr'});
+ if(host.hidden)resumeTab=s.tab;
+ switchTab(s.tab);
+ return true;
+};
 cases();reset();
 })();

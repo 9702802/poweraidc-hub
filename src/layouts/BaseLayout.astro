@@ -37,15 +37,7 @@ const navItems = [
     <script is:inline src="/i18n/en.js"></script>
     <script is:inline src="/i18n/i18n.js"></script>
     <!-- Google Analytics 4 -->
-    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-E1GDE74W1X"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag('js', new Date());
-      gtag('config', 'G-E1GDE74W1X', { send_page_view: location.pathname !== '/' });
-    </script>
+    <script is:inline src="/pseo/analytics.js?v=5.0" defer></script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.ico" sizes="any" />
