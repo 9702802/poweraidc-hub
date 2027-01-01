@@ -4,6 +4,7 @@
  * validator in scripts/validate/ inside the publish job; nothing here can relax those rules.
  */
 import { parse as parseYaml } from 'yaml';
+import { validDay } from './review';
 import { TOPICS } from '../validate/schema';
 import { computeFingerprint, normalizeUrl, sha256Hex } from '../validate/lib';
 
@@ -72,6 +73,13 @@ function tag(block: string, name: string): string | null {
 
 function toIsoDate(s: string | null): string | null {
   if (!s) return null;
+  const iso = /^(\d{4}-\d\d-\d\d)(?:T|$)/.exec(s);
+  const rfc = /^(?:[a-z]{3},\s*)?(\d{1,2}) ([a-z]{3}) (\d{4}) /i.exec(s);
+  if (iso ? !validDay(iso[1]!) : !rfc) return null;
+  if (rfc) {
+    const day = new Date(rfc[2] + ' ' + rfc[1] + ', ' + rfc[3] + ' UTC');
+    if (day.getUTCDate() !== Number(rfc[1])) return null;
+  }
   const t = Date.parse(s);
   return Number.isNaN(t) ? null : new Date(t).toISOString().slice(0, 10);
 }
@@ -93,7 +101,7 @@ export function parseFeed(xml: string): FeedEntry[] {
     out.push({
       title: tag(b, 'title') ?? '',
       link: decodeEntities(href),
-      publishedAt: toIsoDate(tag(b, 'published') ?? tag(b, 'updated')),
+      publishedAt: toIsoDate(tag(b, 'published')),
     });
   }
   return out;
@@ -215,7 +223,9 @@ export function buildItem(a: BuildArgs): BuiltItem {
   const d = a.draft;
   const body = sanitizeText(d.body) + '\n';
   const docVersion = oneLine(d.docVersion) || 'n/a';
-  const published = /^\d{4}-\d{2}-\d{2}$/.test(d.sourcePublishedAt) ? d.sourcePublishedAt : (a.feedPublishedAt ?? a.date);
+  const published = d.sourcePublishedAt || a.feedPublishedAt;
+  if (!published || !validDay(published) || published > a.date ||
+      (a.feedPublishedAt && a.feedPublishedAt !== published)) throw new Error('Unverified source date');
   const snapshotSha256 = sha256Hex(a.snapshotText);
   const fingerprint = computeFingerprint(a.sourceUrl, docVersion, body);
   const title = oneLine(d.title);

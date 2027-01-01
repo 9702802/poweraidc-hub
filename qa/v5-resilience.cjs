@@ -1,15 +1,15 @@
 /* Browser checks for script timing and blocked files. Run after build, from the repository root.
-   The production origin is intercepted and served from dist/, so nothing reaches the network. */
+   All documents use a synthetic origin fulfilled from dist/. The context is offline. */
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
-const origin='https://poweraidc-hub.pages.dev',root=path.resolve('dist')
+const origin='https://resilience.test',root=path.resolve('dist')
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'}
 const base={n:4,irms:10,rd:33,es:10,qg:40,vg:10,freq:200,mag:8,other:3,pout:1000}
 const encode=s=>Buffer.from(JSON.stringify({v:1,s})).toString('base64url')
 const good='/#/loss~'+encode({...base,active:0,otherCase:{...base,freq:500}})
 const bad='/#/loss~'+encode({...base,freq:1e9,active:0,otherCase:base})
 async function open(browser,url,{block,late}={}){
- const context=await browser.newContext({locale:'zh-TW',viewport:{width:390,height:844}})
+ const context=await browser.newContext({offline:true,locale:'zh-TW',viewport:{width:390,height:844}})
  const page=await context.newPage(),errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  await page.addInitScript(()=>{
@@ -28,7 +28,7 @@ async function open(browser,url,{block,late}={}){
  return {context,page,errors}
 }
 ;(async()=>{
- const browser=await chromium.launch(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,args:['--disable-background-networking','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND']})
  try{
   const daily='/daily/'+fs.readdirSync(path.join(root,'daily'))[0]+'/'
   for(const url of ['/','/weekly/',daily]){

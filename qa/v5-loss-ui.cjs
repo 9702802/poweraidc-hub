@@ -19,6 +19,7 @@ const prop=(k,get,set)=>Object.defineProperty(pr,k,{get,set})
 for (const key of ['id','className','value','type','min','max','step']) {const k=key==='className'?'class':key;prop(key,function(){return this.attribs[k]??''},function(v){this.attribs[k]=String(v)})}
 prop('textContent',function(){return du.textContent(this)},function(v){this.children=[];du.appendChild(this,new dh.Text(v))})
 prop('innerHTML',function(){return du.getInnerHTML(this)},function(s){this.children=[];for(const el of p.parseFragment(s).childNodes)du.appendChild(this,adapt(el))})
+prop('selectedOptions',function(){return this.querySelectorAll('option').filter(e=>e.value===this.value)})
 prop('classList',function(){return {add:c=>this.className+=' '+c}})
 prop('style',function(){return {setProperty(){}}})
 prop('valueAsNumber',function(){return this.value===''?NaN:+this.value})

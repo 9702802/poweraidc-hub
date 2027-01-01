@@ -52,7 +52,7 @@ const designs = [
     vin:'90–264 VAC', out:'53.5 V', efficiency:'96.3%', density:'40', parts:'STM32G474RBT6 ×2 · SCTW35N65G2V ×2 · STY139N65M5 ×2 · STW70N65DM6-4 ×4 · STL130N8F7 ×16',
     bom:'https://www.st.com/resource/en/bill_of_materials/stdes-3kwtlcp_bom.pdf',
     note:t('230 VAC 可達 3 kW，115 VAC 限 1.5 kW。BOM 見原廠文件區。','3 kW at 230 VAC, limited to 1.5 kW at 115 VAC. BOM under documents.')},
-  {id:'CRPS 4.5 kW', vendor:'Navitas', url:'https://ir.navitassemi.com/news-releases/news-release-details/nvidia-selects-navitas-collaborate-next-generation-800-v-hvdc',
+  {id:'CRPS 4.5 kW', analyticsId:'navitas-crps-4500w', vendor:'Navitas', url:'https://ir.navitassemi.com/news-releases/news-release-details/nvidia-selects-navitas-collaborate-next-generation-800-v-hvdc',
     report:'https://assets.navitassemi.com/art_91_80-PLUS-Ruby-%C3%A2%C2%80%C2%93-The-New-Efficiency-Target-for-Data-Centers-1.pdf#page=4',doc:'Fig. 2',
     tags:['pfc','llc'], top:'TP PFC + LLC', tech:['GaN','SiC'], w:4500, ac:true, out:'54 V',
     efficiency:'>97%', metric:t('原廠公告','Vendor claim'), density:'137', parts:'GaNSafe · Gen3-Fast SiC',
@@ -288,9 +288,6 @@ function summary() {
     [t('原廠資料','Reference'),d.report||d.url]
   ]);
 }
-function track() {
-  window.PE5?.track('compare_select',{tool_id:'pe-benchmark',design_a:state.a,design_b:state.b});
-}
 panel.addEventListener('input',e=>{
   if(e.target.hasAttribute('data-point')) readPoint(e.target);
 });
@@ -299,19 +296,24 @@ panel.addEventListener('change',e=>{
   const key=el.dataset.filter;
   if(key) {
     set({...state,[key]:el.type==='checkbox'?el.checked:el.value});
-    track();
     return;
   }
   const slot=el.dataset.slot;
-  if (!slot) return;
+  if (slot!=='a' && slot!=='b') return;
+  const before=state, choice=el.value;
   const other=slot==='a'?'b':'a';
-  set({...state,[slot]:el.value,[other]:state[other]===el.value?state[slot]:state[other]});
+  set({...before,[slot]:choice,[other]:before[other]===choice?before[slot]:before[other]});
   result.querySelector('[data-slot="'+slot+'"]')?.focus({preventScroll:true});
-  track();
+  // A comparison needs a new design, not a swap of the same two boards.
+  if (!e.isTrusted || choice===before.a || choice===before.b || state[slot]!==choice) return;
+  const [a,b]=selected();
+  if (a && b && a.id!==b.id) window.PE5?.track('compare_select',{
+    tool_id:'pe-benchmark', design_a:a.analyticsId||a.id, design_b:b.analyticsId||b.id
+  });
 });
 panel.addEventListener('click',e=>{
   const action=e.target.dataset.act;
-  if(action==='reset') {set({a:state.a,b:state.b});track();}
+  if(action==='reset') set({a:state.a,b:state.b});
   if(action==='csv') download();
 });
 if (typeof ResizeObserver==='function') {

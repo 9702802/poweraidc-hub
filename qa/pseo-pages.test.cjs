@@ -19,7 +19,7 @@ for(const [url,slug] of pages){
   assert(!/noindex/.test(h),url+' indexable');
   assert(!(h.match(/G-[A-Z0-9]{10}\b/g)||[]).some(id=>id!=='G-E1GDE74W1X'),url+' wrong GA4 id');
   assert(!/\/lab\//.test(h),url+' no /lab/ links');
-  assert(h.includes('<link rel="stylesheet" href="/pseo/pseo.css">')&&h.includes('<script src="/pseo/analytics.js" defer></script>'),url+' assets');
+  assert(h.includes('<link rel="stylesheet" href="/pseo/pseo.css">')&&h.includes('<script src="/pseo/analytics.js?v=5.1" defer></script>'),url+' assets');
   assert.equal((h.match(new RegExp('data-slug="'+slug+'"','g'))||[]).length,1,url+' analytics slug');
   for(const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))JSON.parse(m[1]);
   assert.doesNotMatch(h,/href="[/][^"]*utm_/i,url+' no campaign tags on internal links');
