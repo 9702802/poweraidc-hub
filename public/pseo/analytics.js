@@ -189,6 +189,13 @@
      try{
        const ctx=old.frame.contentWindow
        ctx['ga-disable-'+id]=true
+       // The tag holds events for a few seconds and flushes them when its document goes
+       // away, whatever ga-disable says. Close its exits unless this is a normal page leave.
+       if(!suspended||read()!=='allow'){
+         ctx.navigator.sendBeacon=()=>true
+         ctx.fetch=()=>new Promise(()=>{})
+         ctx.XMLHttpRequest=function(){throw Error('measurement stopped')}
+       }
        if(ctx.dataLayer)ctx.dataLayer.length=0
      }catch{}
      old.frame.remove()
