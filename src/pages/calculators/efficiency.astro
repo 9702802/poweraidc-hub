@@ -1,4 +1,7 @@
 ---
 const destination = '/#/efficiency';
 ---
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"/><meta http-equiv="refresh" content={`0;url=${destination}`}/><title>PE.LAB</title></head><body><a href={destination}>前往整合版 PE.LAB</a><script is:inline define:vars={{ destination }}>location.replace(destination);</script></body></html>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"/><meta name="referrer" content="no-referrer"/><noscript><meta http-equiv="refresh" content={`0;url=${destination}`}/></noscript><title>PE.LAB</title></head><body><a href={destination}>前往整合版 PE.LAB</a><script is:inline define:vars={{ destination }}>const flags = new URLSearchParams(location.search).getAll('qa')
+const qa = flags.length && (flags.length > 1 || flags[0] !== '0')
+location.replace(qa ? destination.replace('/#','/?qa=1#') : destination)
+</script></body></html>

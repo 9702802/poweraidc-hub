@@ -7,7 +7,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  const page=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true});
  page.setDefaultTimeout(4000);
  const errors=[];page.on('pageerror',e=>{errors.push(e);console.error(e)});
- const source=fs.readFileSync('src/components/PelabV2.astro','utf8').split('---').slice(2).join('---').replace(/<script[^>]*src="\/v5\/(?:scope|app).js"[^>]*><\/script>/g,'');
+ const source=fs.readFileSync('src/components/PelabV2.astro','utf8').split('---').slice(2).join('---').replace(/<script[^>]*src="\/v5\/(?:scope|app)\.js(?:\?v=[\d.]+)?"[^>]*><\/script>/g,'');
  await page.route('**/*',route=>{
   const p=new URL(route.request().url()).pathname;
   if(p==='/')return route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><html data-lang="'+(process.env.FLOW_EN?'en':'zh')+'"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{color:#eef;background:#080e16;margin:0}</style>'+source});
