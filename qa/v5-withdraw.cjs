@@ -43,6 +43,10 @@ const wait=ms=>new Promise(done=>setTimeout(done,ms))
   const context=await browser.newContext({locale:'zh-TW',serviceWorkers:'block'}),page=await open(context)
   await page.click('#pe-consent [data-choice=allow]');await wait(300)
   await page.evaluate(()=>{location.hash='#/llc'});await page.waitForSelector('[data-current-route="llc"]')
+  // Automatic page views must be off before 'js' starts the property's own tag set-up.
+  const log=await page.evaluate(()=>[...document.querySelector('iframe[title="PE.LAB · GA4"]').contentWindow.dataLayer].map(row=>[...row].map(x=>x instanceof Date?'':x)))
+  const js=log.findIndex(row=>row[0]==='js'),off=log.findIndex(row=>row[0]==='set'&&row[1]?.send_page_view===false)
+  assert(off>=0&&off<js,'automatic page views are disabled before js')
   assert.equal(await page.evaluate(()=>PE5.active),true);got.length=0
   return {context,page}
  }

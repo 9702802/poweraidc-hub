@@ -239,6 +239,10 @@
          send('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'})
          send('consent','update',{analytics_storage:'granted'})
          send('set','ads_data_redaction',true)
+         // The property's own tag set-up runs on 'js', before 'config' is read. Without these
+         // defaults it sends an extra page_view for this empty document.
+         send('set',{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,
+           allow_enhanced_conversions:false,cookie_domain:'none'})
          send('js',new Date())
          const page=current.waiting.find(x=>x[0]==='page_view')?.[1]
          send('config',id,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,
