@@ -57,7 +57,6 @@ window.PELAB_EN = {
   '資料庫與快訊': 'Database & news',
   '比較公開原廠方案、實測曲線及 BOM 文件。': 'Compare public vendor reference designs, measured curves and BOM documents.',
   '每日快訊、焦點趨勢與既有工程計算器。': 'Daily briefings, weekly trends and the engineering calculators.',
-  '整合計算器 · V4.2': 'Integrated calculators · V4.2',
   'Buck 穩態與漣波': 'Buck steady state & ripple',
   'IPC-2221 線寬與溫升': 'IPC-2221 trace width & temperature rise',
   '效率與熱損 / 設計預算': 'Efficiency & heat loss / design budget',
