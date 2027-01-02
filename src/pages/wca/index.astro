@@ -1,0 +1,33 @@
+---
+import model from '../../wca/model.js?raw';
+import spec from '../../wca/spec.js?raw';
+import scan from '../../wca/scan.js?raw';
+import copy from '../../wca/text.js?raw';
+import notes from '../../wca/notes.js?raw';
+import plot from '../../wca/plot.js?raw';
+import render from '../../wca/render.js?raw';
+import app from '../../wca/app.js?raw';
+import css from '../../wca/style.css?raw';
+const js = [model,spec,scan,copy,notes,plot,render,app].join('\n');
+---
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#0b111a" />
+    <meta name="description" content="PE.LAB WCA · 電源最差工況分析工具，含 Buck、Boost、反相升降壓、Flyback、PFC、LLC 及兩級母線聯合分析。Worst-case analysis for power conversion." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b111a'/%3E%3Cpath fill='%23ffda53' d='M15 1H5L1 17h9L8 28l19-18H14l6-9z'/%3E%3C/svg%3E" />
+    <title>PE.LAB · WCA | 最差工況分析</title>
+    <style is:inline set:html={css}></style>
+  </head>
+  <body>
+    <div id="workbench"></div>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+    <input type="file" id="upload" accept=".json,application/json" hidden />
+    <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+    <noscript>請使用支援 JavaScript 的瀏覽器開啟此檔案。Open in a browser with JavaScript enabled.</noscript>
+    <script is:inline set:html={js}></script>
+  </body>
+</html>

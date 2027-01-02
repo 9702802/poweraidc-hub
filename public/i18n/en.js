@@ -12,6 +12,7 @@
 window.PELAB_EN = {
   /* ---------- Site chrome, navigation, home ---------- */
   '首頁': 'Home',
+  'WCA · 最差工況': 'WCA · Worst case',
   '快訊': 'News',
   '主分類': 'Main sections',
   '子功能': 'Sub-pages',

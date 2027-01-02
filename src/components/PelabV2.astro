@@ -12,6 +12,15 @@ import PEWeeklySpotlight from './PEWeeklySpotlight.astro';
 <div class="pelab-v2 pe-router" id="pelab-v2"><div class="pe-appbar"><a class="pe-brand" href="#/home" aria-label="PE.LAB 回首頁"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path fill="#ffda53" d="M15 1H5L1 17h9L8 28l19-18H14l6-9z"/></svg>PE<span>.</span>LAB</a><nav class="pe-cat-nav" aria-label="主分類"><a href="#/home" data-pe-cat="home" aria-current="page">首頁</a><a href="#/archive" data-pe-cat="archive">快訊</a><a href="#/selector" data-pe-cat="selector">架構選型</a><a href="#/pe-lab" data-pe-cat="pe-lab">電路實驗</a><a href="#/llc" data-pe-cat="llc">設計計算</a><a href="#/pe-benchmark" data-pe-cat="pe-benchmark">資料庫</a></nav><button class="v5-projects" id="v5-projects" data-no-i18n><span class="pelab-zh-only">我的設計</span><span class="pelab-en-only">Designs</span></button><div class="pelab-lang pe-lang" role="group" aria-label="語言 / Language" data-no-i18n><button type="button" data-set-lang="zh" lang="zh-Hant" title="繁體中文">繁中</button><button type="button" data-set-lang="en" lang="en" title="English">EN</button></div></div><div class="pe-subnav" id="pe-subnav" aria-label="子功能"></div><div class="pe-workbar"><a href="#/home" class="pe-back-home" id="pe-back-home">⌂ 回首頁</a><span id="pe-current-page" aria-live="polite">首頁</span></div><div class="pe-workspace" id="pe-workspace">
 <section id="home" class="pe-route-view" data-pe-view="home">
  <LiveBuck />
+ <a href="/wca/" class="wca-entry" data-no-i18n>
+   <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+     <path d="M2 25H28M3 3V25M5 21L11 12L16 17L23 5L28 10"/><path stroke-dasharray="3 3" d="M5 9H28"/>
+   </svg>
+   <strong><span class="pelab-zh-only">WCA · 最差工況分析</span><span class="pelab-en-only">WCA · Worst-case analysis</span></strong>
+   <span class="pelab-zh-only">掃描六種拓撲的規格與公差，核對 PFC 與 LLC 的保持時間。</span>
+   <span class="pelab-en-only">Sweep six topologies and check PFC to LLC hold-up.</span>
+   <b aria-hidden="true">→</b>
+ </a>
  <PEWeeklySpotlight />
  <div class="pe-headline"><div><strong>今日快訊</strong> <span><slot name="headline" /></span></div><a class="pe-secondary" href="#/archive">看快訊 →</a></div>
  <h2 style="margin:4px 0 12px">全部功能 · 依分類</h2><div class="pe-home-cards" aria-label="工程工具"><h3 class="pe-group-title">架構選型</h3><a class="pe-entry" href="#/selector"><span class="pe-entry-icon" aria-hidden="true">↗</span><h3>Topology Selection</h3><p>輸入電源規格，篩選架構與工程驗證項目。</p><span class="pe-entry-open">開啟功能</span></a><a class="pe-entry" href="#/topology"><span class="pe-entry-icon" aria-hidden="true">◇</span><small>19 Power Topologies</small><h3>Topology Explorer</h3><p>分類比較常見電源架構、工作原理與理想轉換特性。</p><span class="pe-entry-open">開啟功能</span></a><a class="pe-entry" href="#/aidc"><span class="pe-entry-icon" aria-hidden="true">▦</span><small>Power Architecture</small><h3>AIDC Explorer</h3><p><span class="pelab-zh-only" data-no-i18n>比較供電鏈路、機櫃散熱與模組功率密度。</span><span class="pelab-en-only" data-no-i18n>Compare power paths, cooling and module density.</span></p><span class="pe-entry-open">開啟功能</span></a><h3 class="pe-group-title">電路實驗</h3><a class="pe-entry" href="#/pe-lab"><span class="pe-entry-icon" aria-hidden="true">∿</span><small>21 POWER STAGES</small><h3>Circuit Playground</h3><p>切換導通模式、諧振頻率與相移角，比較電壓和電流。</p><span class="pe-entry-open">開啟功能</span></a><a class="pe-entry" href="#/animation"><span class="pe-entry-icon" aria-hidden="true">∿</span><h3>Circuit Animation</h3><p>查看 19 種基本時序，再將選定架構帶進即時電路實驗室。</p><span class="pe-entry-open">開啟功能</span></a><h3 class="pe-group-title">設計計算</h3><a class="pe-entry" href="#/llc"><span class="pe-entry-icon" aria-hidden="true">≈</span><small>Resonant Tank</small><h3>LLC Design Lab</h3><p>調整 Lm、Lr、Cr、Q，查看增益和阻抗相角。</p><span class="pe-entry-open">開啟功能</span></a><a class="pe-entry" href="#/loss"><span class="pe-entry-icon" aria-hidden="true">▥</span><small>Loss & Sensitivity</small><h3>Loss Breakdown</h3><p>比較導通、切換、驅動與磁件損耗。</p><span class="pe-entry-open">開啟功能</span></a><a class="pe-entry" href="#/magnetics"><span class="pe-entry-icon" aria-hidden="true">◎</span><h3>Magnetics Design</h3><p>電感磁通、磁芯與銅損；變壓器匝數與伏秒。</p><span class="pe-entry-open">開啟功能</span></a><a class="pe-entry" href="#/semiconductor"><span class="pe-entry-icon" aria-hidden="true">▥</span><h3>Semiconductor Lab</h3><p>Si、SiC、GaN 使用者參數與熱／損耗比較。</p><span class="pe-entry-open">開啟功能</span></a><a class="pe-entry" href="#/control"><span class="pe-entry-icon" aria-hidden="true">≈</span><h3>Control Loop Lab</h3><p>CCM Buck 小訊號、Type III 與 Bode Plot。</p><span class="pe-entry-open">開啟功能</span></a><a class="pe-entry" href="#/pcb"><span class="pe-entry-icon" aria-hidden="true">▦</span><h3>PCB Power Lab</h3><p>1–30 層並聯走線、直流壓降與回路電感估算。</p><span class="pe-entry-open">開啟功能</span></a><h3 class="pe-group-title">資料庫與快訊</h3><a class="pe-entry" href="#/pe-benchmark"><span class="pe-entry-icon" aria-hidden="true">≡</span><small>Reference Designs</small><h3>Power Benchmark</h3><p>比較公開原廠方案、實測曲線及 BOM 文件。</p><span class="pe-entry-open">開啟功能</span></a><a class="pe-entry" href="#/archive"><span class="pe-entry-icon" aria-hidden="true">◫</span><small>Resources</small><h3>Engineering News & Tools</h3><p>每日快訊、焦點趨勢與既有工程計算器。</p><span class="pe-entry-open">開啟功能</span></a></div><div class="pe-panel pe-int-links"><h3>整合計算器 · V4.2</h3><div class="pe-actions"><a class="pe-secondary" href="#/buck-design">Buck 穩態與漣波</a><a class="pe-secondary" href="#/ipc2221">IPC-2221 線寬與溫升</a><a class="pe-secondary" href="#/efficiency">效率與熱損 / 設計預算</a><a class="pe-secondary" href="#/gate-drive">閘極驅動功耗</a></div></div></section>
@@ -57,10 +66,21 @@ import PEWeeklySpotlight from './PEWeeklySpotlight.astro';
 <script is:inline src="/pelab-v2/focus-ui.js?v=4.5" defer></script>
 <script is:inline src="/pelab-v2/aidc-ui.js?v=5.0" defer></script>
 <script is:inline src="/pelab-v2/lab46.js?v=5.0" defer></script>
-<script is:inline src="/pelab-v2/route.js?v=5.1" defer></script>
+<script is:inline src="/pelab-v2/route.js?v=5.1-wca1" defer></script>
 <script is:inline src="/v5/loss.js" defer></script>
 <script is:inline src="/v5/benchmark.js?v=5.1" defer></script>
 <script is:inline src="/v5/flow.js" defer></script>
 <script is:inline src="/v5/scope.js" defer></script>
 <script is:inline src="/v5/projects.js?v=5.1" defer></script>
 <script is:inline src="/v5/app.js?v=5.1" defer></script>
+
+<style>
+  .wca-entry{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:8px 15px;padding:14px 18px;border-radius:10px;border:1px solid #31545c;background:#10232d;color:#c0d4df;margin:12px 0;text-decoration:none;font-size:14px}
+  .wca-entry strong{font-size:16px;color:#f0f6fb}
+  .wca-entry b,.wca-entry svg{color:#55e2c3;font-size:22px}
+  .wca-entry:hover{border-color:#55e2c3}
+  @media(max-width:850px){
+    .wca-entry{grid-template-columns:auto 1fr auto;gap:4px 10px;padding:12px;font-size:12px}
+    .wca-entry svg{grid-row:1/3}.wca-entry b{grid-column:3;grid-row:1/3}.wca-entry strong{font-size:14px}
+  }
+</style>
