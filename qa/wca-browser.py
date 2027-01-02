@@ -28,6 +28,8 @@ def page(w,h,lang):
     tab=browser.new_page(viewport={'width':w,'height':h},is_mobile=w<=600,has_touch=w<=600,
                          locale=lang,service_workers='block',offline=not wk,accept_downloads=True)
     tab.set_default_timeout(5000)
+    # Statistics declined here. qa/wca-consent.cjs covers the consent panel.
+    tab.add_init_script("try{localStorage.setItem('pelab.analytics.v1','deny')}catch{}")
     tab.on('pageerror',lambda err:errors.append(str(err)))
     tab.context.route('**/*',route)
     return tab
@@ -119,6 +121,7 @@ with sync_playwright() as pw:
     tab=page(390,844,'zh-TW')
     tab.goto(standalone.as_uri());check()
     assert not tab.locator('[data-action=share]').count()
+    assert not tab.locator('#pe-consent,iframe').count() and not tab.evaluate('!!window.PE5')
     report=download('html')
     text=report.read_text()
     assert all(v in text for v in ['5.238','8.7547','ZVS','增益不足','320','347.44','18 組','21','FHA'])

@@ -28,7 +28,7 @@
  const b=document.body?.dataset
  const reading=["/weekly/","/weekly/2026-12-21/","/daily/2026-12-15-terawulf-rack-cooling-design-basis/","/daily/2026-12-16-navitas-xfab-sic-wafer-capacity/","/daily/2026-12-17-infineon-desat-eicedriver/"]
  for(const path of reading)content.add('article-'+path.slice(1,-1).replace('/','-'))
- const pagePaths=new Set(['/',...['examples',...cases].map(s=>'/tools/'+s+'/'),...reading])
+ const pagePaths=new Set(['/','/wca/',...['examples',...cases].map(s=>'/tools/'+s+'/'),...reading])
  // Future public articles are measured only when matching the build-authored canonical OG URL.
  const canonical=document.querySelector('meta[property="og:url"]')?.content
  if(canonical===origin+location.pathname&&/^\/(?:daily|weekly)\/\d{4}-\d{2}-\d{2}(?:-[a-z0-9-]{1,120})?\/$/.test(location.pathname))pagePaths.add(location.pathname)
@@ -66,7 +66,7 @@
  const gate=createGate()
  const labels={home:'首頁','pe-lab':'Circuit Playground',topology:'Topology Explorer',llc:'LLC Design Lab',loss:'Loss Breakdown Lab',aidc:'AIDC Explorer','pe-benchmark':'Power Benchmark',selector:'Topology Selection',animation:'Circuit Animation',magnetics:'Magnetics Design',semiconductor:'Semiconductor Lab',control:'Control Loop Lab',pcb:'PCB Power',archive:'快訊','buck-design':'Buck 穩態計算',ipc2221:'IPC-2221 溫升',efficiency:'效率與熱損','gate-drive':'閘極驅動功耗'}
  const validStates=['valid','warning','unassessed']
- const calcTools=new Set(['loss','llc','buck-design','gate-drive','ipc2221','efficiency','pcb'])
+ const calcTools=new Set(['loss','llc','buck-design','gate-drive','ipc2221','efficiency','pcb','wca'])
  function track(name,kv={}){
    if(!gate.active||!events.has(name)||!kv||typeof kv!=='object')return
    const data={...props,page_location:previous||start,page_referrer:ref,measurement_version:'v5m2'}
@@ -97,11 +97,13 @@
  }
  function view(route,type='tool'){
    if(last===route||type==='tool'&&!tools.has(route))return
-   if(type!=='tool'&&!(type==='pseo'&&(cases.has(route)||route==='examples'))&&!(type==='article'&&route==='article'))return
+   if(type!=='tool'&&!(type==='pseo'&&(cases.has(route)||route==='examples'))&&!(type==='article'&&route==='article')&&!(type==='wca'&&route==='wca'))return
    if(last)navigated=true
    if(type==='tool')props={page_type:['home','archive'].includes(route)?route:'tool',tool_id:route}
    if(type==='article')props={page_type:'article'}
-   const title=type==='tool'?labels[route]:type==='pseo'?route:path
+   // Separate page, no hash route. Its share link (#wca=…) and inputs never leave the page.
+   if(type==='wca')props={page_type:'tool',tool_id:'wca'}
+   const title=type==='tool'?labels[route]:type==='pseo'?route:type==='wca'?'WCA 最差工況分析':path
    props.page_title=title+' | PE.LAB'
    last=route;seen=false
    if(gate.active)present(!navigated,true)
@@ -125,6 +127,7 @@
  window.NoteEvents={init,track}
  gate.start()
  if(b?.slug)init('pseo',b.tool,b.slug,b.slug)
+ else if(location.pathname==='/wca/')view('wca','wca')
  else if(!document.getElementById('pelab-v2'))view('article','article')
  document.addEventListener('click',e=>{
    const a=e.target.closest('a');if(!a||!e.isTrusted)return
@@ -297,7 +300,7 @@
      if(!document.body?.append)return
      let saved
      try{saved=localStorage.getItem('pelab-lang')}catch{}
-     const lang=[q.get('lang'),document.documentElement.dataset.lang,saved].find(x=>x==='en'||x==='zh')
+     const lang=[document.documentElement.dataset.lang,q.get('lang'),saved].find(x=>x==='en'||x==='zh')
      const en=lang?lang==='en':!/^zh/i.test(navigator.language||document.documentElement.lang)
      const t=(zh,eng)=>en?eng:zh
      const box=document.createElement('div')
@@ -358,6 +361,8 @@
      choice=read()
      opened=!choice
      panel()
+     // /wca/ switches language without a reload.
+     document.addEventListener('pelab:lang',()=>{document.getElementById('pe-consent')?.remove();panel();paint()})
      if(typeof BroadcastChannel!=='undefined')try{
        const channel=new BroadcastChannel(key)
        channel.onmessage=e=>{if(e.data==='stop'&&!permitted()){stop();choice=read();paint()}}
