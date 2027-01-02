@@ -72,6 +72,7 @@
   }
   function setLang() {
     document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+    document.documentElement.dataset.lang = lang;
     document.title = 'PE.LAB · WCA | ' + t('最差工況分析', 'Worst-case analysis');
   }
   function header() {
@@ -432,6 +433,8 @@
         g.fail && g.kind === 'pfc' && g.stats.headroom ? 'headroom' : g.keys.find((k) => g.stats[k]) || ''
       );
     if (user) {
+      // Counts the action only, never inputs or results. No-op without consent and in the offline file.
+      window.PE5?.track('calc_run', { tool_id: 'wca', action: 'manual', result_state: 'valid' });
       if (innerWidth <= 860) {
         showParams = false;
         syncToggle();
@@ -949,7 +952,8 @@
   }
   document.addEventListener('click', async (ev) => {
     const target = ev.target.closest('button');
-    if (!target || target.disabled) return;
+    // The consent panel has its own data-choice buttons.
+    if (!target || target.disabled || target.closest('#pe-consent')) return;
     if (target.dataset.choice) {
       if (dirty) return;
       choose(...target.dataset.choice.split(':'));
@@ -974,6 +978,7 @@
             updatePlot();
           }
         }
+        document.dispatchEvent(new CustomEvent('pelab:lang'));
         break;
       case 'tab':
         if (s.kind !== key) {

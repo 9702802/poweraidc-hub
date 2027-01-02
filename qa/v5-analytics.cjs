@@ -24,7 +24,7 @@ if(require.main===module){
      querySelector(s){return s.includes('pelab-local')&&opts.local?{}:null},
      createElement(){assert.fail('no frame or script may be created without authorization')},
      head:{append(){assert.fail('No loader may run in the main document')}},
-     getElementById(id){return id==='pelab-v2'&&!opts.article?{}:null},addEventListener(k,f){hooks[k]=f}}})
+     getElementById(id){return id==='pelab-v2'&&!opts.article&&!opts.page?{}:null},addEventListener(k,f){hooks[k]=f}}})
    ctx.window=ctx.top=ctx
    // Real gate for negative tests. The mock body has no append, so no UI.
    let events
@@ -85,6 +85,13 @@ if(require.main===module){
    old.w.PE5.view('loss')
    assert.equal(old.events('page_view')[0].page_location,host+'/#/loss')
  }
+ const w=run(host+'/wca/?private=1#wca=c2VjcmV0',{page:true})
+ assert.equal(w.events('page_view').length,1);assert.equal(w.events('tool_open').length,1)
+ assert.equal(w.events('page_view')[0].page_location,host+'/wca/');assert.equal(w.events('page_view')[0].tool_id,'wca')
+ w.w.PE5.track('calc_run',{tool_id:'wca',action:'manual',result_state:'valid',vin:12.5})
+ assert.equal(w.events('calc_run').length,1);assert.equal(w.events('calc_run')[0].tool_id,'wca')
+ assert(!/private|c2VjcmV0|12\.5|vin/.test(JSON.stringify(['page_view','tool_open','calc_run'].map(w.events))))
+ assert.equal(w.w.location.hash,'#wca=c2VjcmV0','the page still reads its own share link')
  const c=run(host+'/tools/llc-gain-q02/',{article:{tool:'llc',slug:'llc-gain-q02'}})
  assert.equal(c.events('page_view').length,1)
  const click={target:{closest(v){return v==='a'?{hasAttribute:k=>k==='data-open',getAttribute:()=>'/?preset=llc-gain-q02#/llc',closest:()=>null}:null}}}
