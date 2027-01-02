@@ -16,7 +16,7 @@ for(const n of names.slice(1)){assert.equal(resolve('#'+n).route,n);assert.equal
 assert.equal(pv.length,18);
 callbacks.hashchange();assert.equal(pv.length,18);
 for(const [hash,target] of [['#calc-grid-heading','llc'],['#briefings-heading','archive'],['#pe-lab','pe-lab'],['#pe-benchmark','pe-benchmark'],['#legacy','llc'],['#news','archive']]){win.location.hash=hash;callbacks.hashchange();verify(target);}
-win.location.hash='#/llc';callbacks.hashchange();assert.equal(elements['pe-subnav'].kids.length,10);assert.equal(elements['pe-subnav'].kids.filter(k=>k.attrs['aria-current']==='page').length,1);
+win.location.hash='#/llc';callbacks.hashchange();assert.equal(elements['pe-subnav'].kids.filter(a=>a.href.startsWith('#/')).length,10);assert.equal(elements['pe-subnav'].kids.length,11);assert.equal(elements['pe-subnav'].kids[1].href,'/wca/');assert.equal(elements['pe-subnav'].kids.filter(k=>k.attrs['aria-current']==='page').length,1);
 assert.deepEqual(pv.slice(0,18),names)
 delete win.PE5;win.location.hash='#/control';callbacks.hashchange();verify('control')
-console.log('PASS: 18 routed views, six category routes, legacy hashes, 10 integrated design sublinks, fresh route event, single PE5 owner, no raw fallback');
+console.log('PASS: 18 routed views, six category routes, legacy hashes, 10 integrated design sublinks + WCA, fresh route event, single PE5 owner, no raw fallback');

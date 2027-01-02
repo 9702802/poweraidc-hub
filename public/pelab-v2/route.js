@@ -28,7 +28,13 @@ function init(doc,win){
   for(const n of nav){if(n.dataset.peCat===(cat||route))n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')}
   sub.replaceChildren();sub.classList.toggle('show',Boolean(group&&group.items.length>1));
   if(group&&group.items.length>1){
-   for(const [r,label] of group.items){const a=doc.createElement('a');a.href='#/'+r;a.textContent=label;if(r===route)a.setAttribute('aria-current','page');sub.append(a)}
+   for(const [r,label] of group.items){const a=doc.createElement('a');a.href='#/'+r;a.textContent=label;if(r===route)a.setAttribute('aria-current','page');sub.append(a);
+    if(r==='llc'){
+     const wca=doc.createElement('a');wca.href='/wca/';
+     wca.textContent='WCA · 最差工況';
+     sub.append(wca);
+    }
+   }
   }
   current.textContent=group&&group.items.length>1?group.label+' › '+ROUTES[route]:ROUTES[route];home.hidden=route==='home';app.dataset.currentRoute=route;
   doc.title=ROUTES[route]+' | PE.LAB';
